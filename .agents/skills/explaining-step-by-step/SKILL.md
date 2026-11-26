@@ -14,16 +14,25 @@ The user learns an unfamiliar topic in small pieces. **One step per reply. Stop 
 ## The first reply
 
 1. One or two sentences: what the user will understand at the end.
-2. The route: a short list of all steps, with a marker on the current one.
-
-   ```
-   Step 1  What a CA chain is        ◄── we are here
-   Step 2  Root rotation
-   Step 3  The bug in the comment
-   ```
-
+2. The full route (see Route display).
 3. Step 1 only.
 4. The pacing check (below). Then end the turn.
+
+## Route display
+
+- **Every reply starts with a one-line breadcrumb.** Done steps get ✓, the current step gets ▶, names stay short:
+
+  `✓ CA chain › ▶ Root rotation › Bug in the comment`
+
+- **The full route appears only in the first reply, when the route changes, and when the user asks where we are.** Write it as a plain Markdown list, not in a code block, so the styles render. Done steps are struck through, the current step is green, later steps are plain. Remove dropped steps from the list, so a strike always means done:
+
+  ```markdown
+  1. ~~What a CA chain is~~
+  2. $\textcolor{green}{\text{Root rotation}}$ ← now
+  3. The bug in the comment
+  ```
+
+- **Green needs a chat that renders LaTeX color** (omp does). Where it shows raw `$\textcolor…$` text, make the current row bold instead.
 
 ## Each step
 

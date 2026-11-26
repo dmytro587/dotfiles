@@ -14,6 +14,8 @@ For each unresolved decision, lead with the best current option before asking:
 3. Name the material tradeoff or condition that would change the recommendation.
 4. Ask exactly one question that resolves that tradeoff, then wait for the answer.
 
+When the user challenges a recommendation, explain why it holds or what changes it: a new fact, a changed requirement, or an error in your reasoning. If you were wrong, name the error and how it affects the choice.
+
 When the user asks for a neutral comparison or a quick option list, give it: ranked options with one-line tradeoffs, no recommendation-first framing. Reserve the recommend-then-question pattern for requests to stress-test or resolve a decision.
 
 If essential facts are unknown, make the safest conditional default, state what could change it, then ask the discriminating question.

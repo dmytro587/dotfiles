@@ -18,6 +18,8 @@ Run these checks before you return a description, when you wrote it from scratch
 3. Read each heading as the reviewer: "X of what? Why does it matter?" If a section does not answer both questions without our context, add the background. For example, "The dry run uses apply's decisions" fails: the reader does not know which dry run, what it is for, or what "apply" means.
 4. Ask of each part: would this reader miss it if it were gone? If not, remove it.
 5. Search the text for four defects and remove each one you find: a diff block that repeats the PR diff, first-person wording ("I did not"), how you reached the change (where you first put it, what you tried before), and a line that credits a tool or an agent (add one only if the user or the repository asks).
+6. For each change, ask: would a teammate know the problem, why this change addresses it, and the main tradeoff without our context?
+7. For each feature, exclusion, or limit, ask: does the reader know what it is and why it matters?
 
 ## Rules
 
@@ -69,7 +71,11 @@ Treat the table below as a menu, not a form. Add a part only if you can name a q
 - A small PR can still need a large part. For example, a one-line fix that chose between two non-obvious options needs its reason.
 - Never invent a decision, alternative, limit, or plan to fill a part. If the PR has no real content for a part, leave it out.
 - Do not write how you reached the final change: where you first put it, what you tried before, or a scope that changed during the work. A reviewer cannot argue with it. "Values are in the shared file, not in each environment file" is history when the diff shows it and no reviewer would ask for the other way.
-- Put first what the reader needs to judge the PR. Put reference detail later, or in `<details>` blocks.
+- Put first what the reader needs to judge the PR. Put reference detail later, or in `<details>` blocks:
+  - The visible text must make sense with every block collapsed: the change and its short reason. Never hide a risk, a required migration, downtime, or a behavior change; these change the review decision.
+  - Collapse optional depth: how it works, evidence and measurements, alternatives, sample output, long test notes. Keep an explanation of one or two sentences inline; a collapsed block for it only adds a click.
+  - If every item needs the same generic collapsed explanation, the visible lines are too vague. Rewrite them first.
+  - For Orca's Markdown view, write `<details class="orca-details">`, then `<summary>` on its own line, then Markdown content without HTML tags.
 - If the PR is large, or the reasons are not clear from the diff and the context, show the user the main points and the order before the full draft. For a small, clear PR, write it.
 
 The examples below show each side of the choice. They are not limits.

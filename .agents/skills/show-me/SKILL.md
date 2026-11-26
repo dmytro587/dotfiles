@@ -1,13 +1,17 @@
 ---
 name: show-me
-description: Use when the user needs a concise diagram, code-shape sketch, or focused HTML artifact to understand one current claim.
+description: Use when the user needs a concise diagram, code-shape sketch, or focused HTML artifact to understand a current claim, a mechanism, or a document or system they have not seen.
 ---
 
-Help the user understand the current topic of conversation visually. Skip the preamble and keep prose brief. Pick the smallest view that makes the key point clear.
+Help the user understand the current topic of conversation visually. Skip the preamble. Keep prose brief, but not shorter than the reader needs: define each term the user has not used or seen defined in this conversation, in plain words, at first use. Purpose: a diagram built on unknown terms explains nothing. Contrast: the user's own code, or a term the user used, needs no definition. Pick the smallest view that makes the key point clear.
+
+When the user asks to explain a whole document or system they have not seen, start with one map of its parts and what each part is for. Then show the central mechanism with its real evidence (the config line, the check, the call). Put pitfalls and edge cases in prose after that, or leave them for a follow-up. Contrast: a question about one current claim gets only that claim's visual.
 
 A visual is evidence-shaped communication, not a collage. One visual supports one claim. If the answer has several claims, split them into separate visuals or keep the extra claims in prose.
 
 Before drawing, state the claim and classify elements as **observed**, **inferred**, **proposed**, **unresolved**, or **residual risk** when those statuses differ. Show ownership boundaries explicitly; do not let color, proximity, or an unlabeled arrow imply proof.
+
+Each arrow or label must stand for something the reader can find: a call, a file, a config line, a command, or a named person's action. When an arrow stands for a procedure (for example "admin installs the CA key"), name the files and lines it touches, or mark the arrow as a summary. Purpose: a box-and-arrow summary hides how the step happens. Contrast: in a call tree the arrow already is the call; no extra detail is needed.
 
 If the user requires one visual and no prose for multiple claims, honor that format by making the figure's single meta-claim explicit inside it. Partition the content, place the claim and status labels inside the figure, and mark every cross-status relation as `inference`, `hypothesis`, or `[NOT ESTABLISHED]`. Treat fixes as **proposed** unless implementation evidence exists. Never use proof-like arrows from observed content to inferred or proposed content.
 

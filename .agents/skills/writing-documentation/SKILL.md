@@ -9,6 +9,8 @@ Organize documentation from overview to detail. Each document should answer ques
 
 ## Give the reader a clear mental model
 
+Write for the reader’s purpose, not from the changes in your sources. Before updating a document, establish what the reader needs to understand or accomplish, what they are expected to know already, and what the document must give them. Use the sources to verify what you write. Include a detail only if it helps the reader understand something they need, make a decision, or take an action.
+
 At the start of each document (and again when the narrative shifts), give the reader an explicit frame. Compress for trivial pages; do not skip it for multi-part guides or when earlier sections assumed unstated context.
 
 - **Today**: facts on the ground now (current behavior, what already exists, scope in play);
