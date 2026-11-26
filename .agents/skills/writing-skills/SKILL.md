@@ -7,17 +7,13 @@ description: Use when creating new skills, editing existing skills, or verifying
 
 ## Overview
 
-**Writing skills IS Test-Driven Development applied to process documentation.**
+Write skills that agents can apply without guessing. Give each rule a clear purpose and scope. Use evidence suited to what the skill adds or changes.
 
 **Personal skills live in agent-specific directories (`~/.claude/skills` for Claude Code, `~/.agents/skills/` for Codex)** 
 
-You write test cases (pressure scenarios with subagents), watch them fail (baseline behavior), write the skill (documentation), watch tests pass (agents comply), and refactor (close loopholes).
+Use test-driven development (TDD) when a change affects what the agent must do. For a reference fact, check the source. For a prose-only edit, inspect the wording.
 
-**Core principle:** If you didn't watch an agent fail without the skill, you don't know if the skill teaches the right thing.
-
-**REQUIRED BACKGROUND:** You MUST understand superpowers:test-driven-development before using this skill. That skill defines the fundamental RED-GREEN-REFACTOR cycle. This skill adapts TDD to documentation.
-
-**Official guidance:** For Anthropic's official skill authoring best practices, see anthropic-best-practices.md. This document provides additional patterns and guidelines that complement the TDD-focused approach in this skill.
+For more authoring patterns, see [Anthropic's skill authoring guidance](anthropic-best-practices.md).
 
 ## What is a Skill?
 
@@ -26,23 +22,6 @@ A **skill** is a reference guide for proven techniques, patterns, or tools. Skil
 **Skills are:** Reusable techniques, patterns, tools, reference guides
 
 **Skills are NOT:** Narratives about how you solved a problem once
-
-## TDD Mapping for Skills
-
-| TDD Concept | Skill Creation |
-|-------------|----------------|
-| **Test case** | Pressure scenario with subagent |
-| **Production code** | Skill document (SKILL.md) |
-| **Test fails (RED)** | Agent violates rule without skill (baseline) |
-| **Test passes (GREEN)** | Agent complies with skill present |
-| **Refactor** | Close loopholes while maintaining compliance |
-| **Write test first** | Run baseline scenario BEFORE writing skill |
-| **Watch it fail** | Document exact rationalizations agent uses |
-| **Minimal code** | Write skill addressing those specific violations |
-| **Watch it pass** | Verify agent now complies |
-| **Refactor cycle** | Find new rationalizations → plug → re-verify |
-
-The entire skill creation process follows RED-GREEN-REFACTOR.
 
 ## When to Create a Skill
 
@@ -101,6 +80,8 @@ skills/
   - Include specific symptoms, situations, and contexts
   - **NEVER summarize the skill's process or workflow** (see CSO section for why)
   - Keep under 500 characters if possible
+
+The structure below is a menu, not a template to fill. After the frontmatter, give the reader a clear entry point and include only the sections that help them use the skill.
 
 ```markdown
 ---
@@ -371,33 +352,27 @@ pptx/
 ```
 When: Reference material too large for inline
 
-## The Iron Law (Same as TDD)
+## Match Verification to the Change
 
-```
-NO SKILL WITHOUT A FAILING TEST FIRST
-```
+Use the checks that match the content you add or change:
 
-This applies to NEW skills AND EDITS to existing skills. The failing test is a documented baseline scenario showing the behavior gap; it does not require deleting anything.
+| Change | Evidence |
+| --- | --- |
+| Trigger, decision, required action, or workflow | Run a focused scenario. Compare behavior before and with the change. For a new skill, the baseline is the agent without that skill. |
+| Reference fact, such as a field name or command option | Check the new fact against the authoritative source. Run a scenario only if the edit also changes the instructions for finding the fact or the procedure that uses it. |
+| Prose or layout only, with no change to facts or behavior | Inspect the edit for clarity and confirm it preserves meaning. No scenario is needed. |
 
-Edit skill without testing? Run the baseline first. "Delete it. Start over" applies to work you created in this cycle, never to the user's existing files; revert your own untested edit, not user work.
+For mixed changes, use each check that addresses a distinct risk. If you cannot obtain the evidence, say what you could not verify.
 
-**Scale tests to the change:** a wording fix needs one baseline check; a new discipline skill needs the full pressure suite. Documentation-only rewording with no behavioral claim may skip scenario testing, but state that choice.
+## Choose Scenarios for the Skill Type
 
-## Testing All Skill Types
-
-Different skill types need different test approaches:
+Use the cases below that could expose a failure in the changed behavior.
 
 ### Discipline-Enforcing Skills (rules/requirements)
 
 **Examples:** TDD, verification-before-completion, designing-before-coding
 
-**Test with:**
-- Academic questions: Do they understand the rules?
-- Pressure scenarios: Do they comply under stress?
-- Multiple pressures combined: time + sunk cost + exhaustion
-- Identify rationalizations and add explicit counters
-
-**Also test:**
+Check application under realistic pressure if the agent could skip or stretch the rule. Combine pressures when they occur together. When the change could affect scope or authority, check:
 - **Nonactivation:** does the skill stay dormant on tasks outside its trigger? A broad description that fires everywhere is a defect.
 - **User-intent conflicts:** when the skill's rule and the user's explicit instruction collide, does the agent surface the conflict and follow the user?
 - **Read-only contexts:** does the skill demand mutations or commands it cannot have permission for?
@@ -441,136 +416,33 @@ Different skill types need different test approaches:
 
 Start with the purpose of the skill and the workflows it serves. Identify the decision the rule must guide and the problem it must prevent. Treat the case that prompted the rule as evidence of the problem, not as a template for every case.
 
-**Check for different readings.** Read the rule without the original case. If two reasonable readings lead to different actions for the same facts, rewrite it. State what the agent can observe to tell whether the rule applies, and what to do when it applies. Replace vague terms such as “when appropriate” with decision criteria. If the agent must use judgment, name the facts that should guide it.
+**Check for different readings.** Read the rule without the original case. Independent readers should agree on when it applies, what it requires or forbids, and what it leaves to judgment. Replace terms such as “when appropriate” with observable conditions. If more than one action is valid, name the facts that guide the choice and any limits that still apply.
 
-**Check for harm to other workflows.** Apply the rule to the original case and to cases from other sources:
-- The smallest case that the skill serves.
-- A case of a different kind.
-- A case that does not need the step or output that the rule would require.
+**Check for harm to other workflows.** Apply the rule to the case that prompted it and to other relevant cases. Look for a smaller case, a different workflow, and a case that does not need the step or output. Select cases that could expose a problem. One case can cover several contrasts.
 
 Check what the agent would do in each case. If a rule adds work that does not serve its purpose, blocks a valid path, or forces the agent to invent content, narrow the condition or state what to do on the affected path. State the purpose of the condition and give a contrast case on each side.
 
 **Example:** Replace “Include a rollback plan when appropriate” with “For a proposed change to deployed state, explain how to reverse it or state that it cannot be reversed. This helps the operator decide whether to accept the change. A live configuration update needs this information. A read-only diagnosis does not.”
 
-**Success criteria:** The rule leads to the same required action when read independently for the same facts. It solves the original problem without making another valid workflow worse.
+**Success criteria:** The rule solves the original problem without adding unnecessary work or blocking a valid path. Different allowed choices are not a failure when readers agree on the rule's boundaries.
 
-## Common Rationalizations for Skipping Testing
+## Diagnose Rule Failures Before Tightening
 
-| Excuse | Reality |
-|--------|---------|
-| "Skill is obviously clear" | Clear to you ≠ clear to other agents. Test it. |
-| "It's just a reference" | References can have gaps, unclear sections. Test retrieval. |
-| "Testing is overkill" | Untested skills have issues. Always. 15 min testing saves hours. |
-| "I'll test if problems emerge" | Problems = agents can't use skill. Test BEFORE deploying. |
-| "Too tedious to test" | Testing is less tedious than debugging bad skill in production. |
-| "I'm confident it's good" | Overconfidence guarantees issues. Test anyway. |
-| "Academic review is enough" | Reading ≠ using. Test application scenarios. |
-| "No time to test" | Deploying untested skill wastes more time fixing it later. |
+Check why the agent took the wrong action:
 
-**All of these mean: Test before deploying. No exceptions.**
+- **Unclear rule:** The agent read the trigger or action differently. State what to observe and what to do.
+- **Overbroad rule:** The agent followed the wording, but it blocked valid work. Narrow the trigger or state what to do on that path.
+- **Valid rule ignored:** The agent understood the applicable boundary but bypassed it. Name the specific workaround to avoid, then verify that the change still permits valid alternatives.
 
-## Bulletproofing Skills Against Rationalization
+For example, if an approval rule blocks read-only diagnosis, narrow it to the changes that need approval. If the agent knows that a production change requires approval but treats approval for a different change as sufficient, say that approval must cover the specific change.
 
-Skills that enforce discipline (like TDD) need to resist rationalization. Agents are smart and will find loopholes when under pressure.
+## Compare and Refine Behavior
 
-**Psychology note:** Understanding WHY persuasion techniques work helps you apply them systematically. See persuasion-principles.md for research foundation (Cialdini, 2021; Meincke et al., 2025) on authority, commitment, scarcity, social proof, and unity principles.
+Before editing behavior, record what the agent does in a representative scenario. If the baseline already behaves correctly, keep the case as a regression check. Do not look for a failure just to justify an edit. Add a rule that repeats working behavior only if it serves a purpose, such as recording a policy the agent must not infer.
 
-### Close Every Loophole Explicitly
+After editing, repeat the scenario and check the expected action. Include a relevant contrast case if the change could affect another workflow. If a case fails, diagnose it before changing the wording again.
 
-Don't just state the rule - forbid specific workarounds:
-
-<Bad>
-```markdown
-Write code before test? Delete it.
-```
-</Bad>
-
-<Good>
-```markdown
-Write code before test? Delete it. Start over.
-
-**No exceptions:**
-- Don't keep it as "reference"
-- Don't "adapt" it while writing tests
-- Don't look at it
-- Delete means delete
-```
-</Good>
-
-### Address "Spirit vs Letter" Arguments
-
-Add foundational principle early:
-
-```markdown
-**Violating the letter of the rules is violating the spirit of the rules.**
-```
-
-This cuts off entire class of "I'm following the spirit" rationalizations.
-
-### Build Rationalization Table
-
-Capture rationalizations from baseline testing (see Testing section below). Every excuse agents make goes in the table:
-
-```markdown
-| Excuse | Reality |
-|--------|---------|
-| "Too simple to test" | Simple code breaks. Test takes 30 seconds. |
-| "I'll test after" | Tests passing immediately prove nothing. |
-| "Tests after achieve same goals" | Tests-after = "what does this do?" Tests-first = "what should this do?" |
-```
-
-### Create Red Flags List
-
-Make it easy for agents to self-check when rationalizing:
-
-```markdown
-## Red Flags - STOP and Start Over
-
-- Code before test
-- "I already manually tested it"
-- "Tests after achieve the same purpose"
-- "It's about spirit not ritual"
-- "This is different because..."
-
-**All of these mean: Delete code. Start over with TDD.**
-```
-
-### Update CSO for Violation Symptoms
-
-Add to description: symptoms of when you're ABOUT to violate the rule:
-
-```yaml
-description: use when implementing any feature or bugfix, before writing implementation code
-```
-
-## RED-GREEN-REFACTOR for Skills
-
-Follow the TDD cycle:
-
-### RED: Write Failing Test (Baseline)
-
-Run pressure scenario with subagent WITHOUT the skill. Document exact behavior:
-- What choices did they make?
-- What rationalizations did they use (verbatim)?
-- Which pressures triggered violations?
-
-This is "watch the test fail" - you must see what agents naturally do before writing the skill.
-
-### GREEN: Write Minimal Skill
-
-Address the observed failures. Check that the rule also works for other cases the skill serves. Do not add steps for cases that have no need for them.
-
-Run same scenarios WITH skill. Agent should now comply.
-
-### REFACTOR: Close Loopholes
-
-Agent found new rationalization? Add explicit counter. Re-test until bulletproof.
-
-**Testing methodology:** See @testing-skills-with-subagents.md for the complete testing methodology:
-- How to write pressure scenarios
-- Pressure types (time, sunk cost, authority, exhaustion)
-- Plugging holes systematically
-- Meta-testing techniques
+For pressure scenarios and test design, see [Testing Skills With Subagents](testing-skills-with-subagents.md).
 
 ## Anti-Patterns
 
@@ -593,58 +465,12 @@ step2 [label="read file"];
 helper1, helper2, step3, pattern4
 **Why bad:** Labels should have semantic meaning
 
-## STOP: Before Moving to Next Skill
+## Before Handing Off a Skill
 
-**After writing ANY skill, you MUST STOP and complete the deployment process.**
-
-**Do NOT:**
-- Create multiple skills in batch without testing each
-- Move to next skill before current one is verified
-- Skip testing because "batching is more efficient"
-
-**The deployment checklist below is MANDATORY for EACH skill.**
-
-Deploying untested skills = deploying untested code. It's a violation of quality standards.
-
-## Skill Creation Checklist (TDD Adapted)
-
-**IMPORTANT: Use TodoWrite to create todos for EACH checklist item below.**
-
-**RED Phase - Write Failing Test:**
-- [ ] Create pressure scenarios (3+ combined pressures for discipline skills)
-- [ ] Run scenarios WITHOUT skill - document baseline behavior verbatim
-- [ ] Identify patterns in rationalizations/failures
-
-**GREEN Phase - Write Minimal Skill:**
-- [ ] Name uses only letters, numbers, hyphens (no parentheses/special chars)
-- [ ] YAML frontmatter with required `name` and `description` fields (max 1024 chars; see [spec](https://agentskills.io/specification))
-- [ ] Description starts with "Use when..." and includes specific triggers/symptoms
-- [ ] Description written in third person
-- [ ] Keywords throughout for search (errors, symptoms, tools)
-- [ ] Clear overview with core principle
-- [ ] Address specific baseline failures identified in RED
-- [ ] Code inline OR link to separate file
-- [ ] One excellent example (not multi-language)
-- [ ] Run scenarios WITH skill - verify agents now comply
-
-**REFACTOR Phase - Close Loopholes:**
-- [ ] Identify NEW rationalizations from testing
-- [ ] Add explicit counters (if discipline skill)
-- [ ] Build rationalization table from all test iterations
-- [ ] Create red flags list
-- [ ] Re-test until bulletproof
-
-**Quality Checks:**
-- [ ] New or changed rules have clear decision criteria and do not make other valid workflows worse (see [Write Rules That Work Across Cases](#write-rules-that-work-across-cases))
-- [ ] Small flowchart only if decision non-obvious
-- [ ] Quick reference table
-- [ ] Common mistakes section
-- [ ] No narrative storytelling
-- [ ] Supporting files only for tools or heavy reference
-
-**Deployment:**
-- [ ] Report results and let the user decide about committing or pushing; do not commit or push on your own authority as part of authoring
-- [ ] Consider contributing back via PR (if broadly useful), only if the user wants that
+- Check that the skill says when to use it and gives the reader the guidance needed for that task.
+- Check that new or changed rules have clear decision criteria and work across relevant cases.
+- Include code, examples, diagrams, tables, and extra sections only when they help the reader make a decision or perform a step.
+- Report what you verified and what you could not verify. Do not commit, publish, or push without the user's approval.
 
 ## Discovery Workflow
 
@@ -653,17 +479,6 @@ How future Claude finds your skill:
 1. **Encounters problem** ("tests are flaky")
 3. **Finds SKILL** (description matches)
 4. **Scans overview** (is this relevant?)
-5. **Reads patterns** (quick reference table)
-6. **Loads example** (only when implementing)
+5. **Reads the guidance** (uses an example or reference if the task needs one)
 
 **Optimize for this flow** - put searchable terms early and often.
-
-## The Bottom Line
-
-**Creating skills IS TDD for process documentation.**
-
-Same Iron Law: No skill without failing test first.
-Same cycle: RED (baseline) → GREEN (write skill) → REFACTOR (close loopholes).
-Same benefits: Better quality, fewer surprises, bulletproof results.
-
-If you follow TDD for code, follow it for skills. It's the same discipline applied to documentation.

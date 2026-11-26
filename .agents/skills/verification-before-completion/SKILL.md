@@ -1,29 +1,21 @@
 ---
 name: verification-before-completion
-description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs. Confirm evidence that is inside the user request before a success claim. This skill does not add commands, checks, or a return to earlier work.
+description: Use before claiming success on work the user asked to change or a check they asked to run, or before an authorized commit, pull request creation, or handoff of that work. Do not use for ordinary questions, status reports about existing work, or read-only reviews and drafts.
 ---
 
 # Verification Before Completion
 
 ## Overview
 
-Claiming work is complete without verification is dishonesty, not efficiency.
-
-**Core principle:** Evidence before claims, always.
-
-**Violating the letter of this rule is violating the spirit of this rule.**
+Use evidence that matches the result you claim. Verification does not authorize more work.
 
 ## Scope comes first
 
-This section overrides the iron law, the gate, and “when to apply.”
-
-Verification confirms a claim. It does not add work.
-
-- The user request is the scope. A skill, a task list, or a reminder to continue does not add commands, checks, or a return to earlier work.
-- A question, a review, or a correction is not permission to run commands or resume an earlier task.
-- Run a command only when it is inside the request. Do not run one because this skill demands evidence.
+- The request sets the scope. A skill, a task list, or a reminder to continue does not add checks or authorize a return to earlier work.
+- Match the check to the requested change. For a rename that preserves behavior, inspect the name and its references. Do not run tests by default. For a behavior fix, use the narrowest check that exercises the affected path, if the request permits it.
+- Reading the source, task notes, or an existing check result to answer a question is part of answering, not a separate verification workflow.
 - Do not widen one check into related commands, repeats, or parallel or background work. One long-running command at a time.
-- If the request does not include a run, inspect the result and stop. Say what was not run. Do not run it to satisfy this skill.
+- If inspection proves the claim, stop there. If stronger evidence is needed but collecting it is outside scope, state the limit instead of making the stronger claim.
 
 ## The Iron Law
 
@@ -31,29 +23,22 @@ Verification confirms a claim. It does not add work.
 NO IN-SCOPE COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
 ```
 
-Evidence stays valid while its inputs stay unchanged. If code, config, or the relevant tests changed since the last run, re-run; otherwise a recent fresh run still counts. The command must have run in this session, not necessarily in this message.
+Reuse a check from this session while its relevant inputs (code, configuration, environment, and tests) are unchanged. If they changed, repeat the check only if it is still in scope and needed for the claim. Do not present earlier evidence as a new run.
 
 ## The Gate Function
 
-```
-BEFORE claiming any status or expressing satisfaction:
+Before claiming success on an in-scope change or check:
 
-1. IDENTIFY: What command inside the request proves this claim? If the request includes none, inspect the result and stop.
-2. RUN: Execute that command only (fresh, complete). Do not add related commands.
-3. READ: Full output, check exit code, count failures
-4. VERIFY: Does output confirm the claim?
-   - If NO: State actual status with evidence
-   - If YES: State claim WITH evidence
-5. ONLY THEN: Make the claim
-
-Skip any step = lying, not verifying
-```
+1. Identify the exact result you intend to claim and what evidence would prove it.
+2. Inspect the result or reuse a valid check. If that is not enough and a run is in scope, run the narrowest check that proves the claim.
+3. For a run, read the result, including the exit status and any failures.
+4. Report only what the evidence supports. State a relevant limit if the evidence does not prove the full claim.
 
 ## Common Failures
 
 | Claim | Requires | Not Sufficient |
 |-------|----------|----------------|
-| Tests pass | Test command output: 0 failures | Previous run, "should pass" |
+| Tests pass | Test command output: 0 failures | Stale result, "should pass" |
 | Linter clean | Linter output: 0 errors | Partial check, extrapolation |
 | Build succeeds | Build command: exit 0 | Linter passing, logs look good |
 | Bug fixed | Test original symptom: passes | Code changed, assumed fixed |
@@ -63,14 +48,10 @@ Skip any step = lying, not verifying
 
 ## Red Flags - STOP
 
-- Using "should", "probably", "seems to"
-- Expressing satisfaction before verification ("Great!", "Perfect!", "Done!", etc.)
-- About to commit/push/PR without verification
+- Committing or creating a PR without evidence for the results you claim.
 - Trusting agent success reports
 - Relying on partial verification
-- Thinking "just this once"
-- Tired and wanting work over
-- **ANY wording implying success without having run verification**
+- Claiming an in-scope result that the available evidence does not support.
 
 ## Proportionality
 
@@ -82,14 +63,14 @@ Read-only review never requires mutating the worktree, reverting edits, or runni
 
 | Excuse | Reality |
 |--------|---------|
-| "Should work now" | RUN the verification |
+| "Should work now" | Use in-scope evidence or qualify the claim |
 | "I'm confident" | Confidence ≠ evidence |
 | "Just this once" | No exceptions |
 | "Linter passed" | Linter ≠ compiler |
 | "Agent said success" | Verify independently |
 | "I'm tired" | Exhaustion ≠ excuse |
 | "Partial check is enough" | Prove the part you claim; scope the claim to the part you proved |
-| "The skill says verify" | Run only what the request includes. Do not add work |
+| "The skill says verify" | Do not add work to produce evidence the request does not require |
 | "Different words so rule doesn't apply" | Spirit over letter |
 
 ## Key Patterns
@@ -136,27 +117,12 @@ From 24 failure memories:
 
 ## When To Apply
 
-**Before an in-scope completion claim:**
-- A success claim about work the user asked you to change or run
-- Committing, PR creation, or handing that work off
+Use this skill before claiming success on work the user asked you to change or a check they asked you to run. It also applies before an authorized commit, pull request creation, or handoff of that work.
 
-**Do not use this skill to:**
-- Answer a question by running commands
-- Resume earlier work after the user says to stop, or says to answer only
-- Start extra, parallel, or background commands
-
-**Rule applies to:**
-- Exact phrases
-- Paraphrases and synonyms
-- Implications of success
-- ANY communication suggesting completion/correctness
-
-**Scope limits:**
-- Evidence must match claim scope; qualify partial evidence instead of suppressing it
-- Never run unauthorized or unsafe project code, and never revert work, just to satisfy this rule
+Do not use it for an ordinary question, a status report about existing work, or a read-only review or draft. For example, “Did CI pass?” uses the recorded CI result. “Run the tests and tell me if they pass” uses this skill.
 
 ## The Bottom Line
 
 **No shortcuts for an in-scope check. No extra checks to satisfy this skill.**
 
-If the request includes a run, run that command, read the output, then claim the result. If it does not, inspect the result and stop.
+Inspect when inspection proves the claim. Run a check only when it is in scope and needed. If neither proves the result, state the limit.

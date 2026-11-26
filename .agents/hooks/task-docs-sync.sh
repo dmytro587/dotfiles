@@ -11,6 +11,10 @@
 # It also tells the agent at session start that the worktree has ./docs/task/, so the
 # load of the tracking-task-progress skill does not depend on the agent's memory.
 #
+# On each user prompt it repeats the Goal section of progress.md. In a long session the
+# agent loses the goal under the details; the copy next to the latest message keeps it
+# in view.
+#
 # Shared by Claude Code (hooks in ~/.claude/settings.json) and OMP
 # (~/.omp/agent/extensions/task-docs-sync.ts).
 #
@@ -18,6 +22,7 @@
 #   task-docs-sync.sh start <session>          mark the start of a user prompt
 #   task-docs-sync.sh check <session> <dir>    print the request when docs/task changed since the mark
 #   task-docs-sync.sh notice <dir>             print the session-start notice when docs/task exists
+#   task-docs-sync.sh goal <dir>               print the Goal section of docs/task/progress.md with its header
 #   task-docs-sync.sh claude-prompt            Claude Code UserPromptSubmit hook, hook JSON on stdin
 #   task-docs-sync.sh claude-stop              Claude Code Stop hook, hook JSON on stdin
 #   task-docs-sync.sh claude-session-start     Claude Code SessionStart hook, hook JSON on stdin
@@ -49,6 +54,8 @@ EOF
 readonly REVIEW_REQUEST
 
 readonly SESSION_NOTICE='This worktree has a ./docs/task/ folder. Before other work, load the `tracking-task-progress` skill and read ./docs/task/progress.md. If progress.md does not exist, ask the user.'
+
+readonly GOAL_HEADER='Goal of the task in this worktree, from docs/task/progress.md. Before the final reply, compare the reply with it (see the `tracking-task-progress` skill):'
 
 function marker_path() {
   echo "$MARKER_DIR/$(printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '_')"
@@ -91,11 +98,35 @@ function notice() {
   printf '%s\n' "$SESSION_NOTICE"
 }
 
+function goal() {
+  local root text
+  root=$(worktree_root "$1")
+  readonly root
+  [ -f "$root/docs/task/progress.md" ] || return 0
+  # The section runs to the next heading of level 1 or 2. Blank lines at its edges are
+  # dropped.
+  text=$(awk '
+    /^## Goal[[:space:]]*$/ { inside = 1; next }
+    inside && /^##? / { exit }
+    inside && NF { started = 1 }
+    inside && started { lines[++count] = $0; if (NF) last = count }
+    END { for (i = 1; i <= last; i++) print lines[i] }
+  ' "$root/docs/task/progress.md")
+  readonly text
+  [ -n "$text" ] || return 0
+  printf '%s\n\n%s\n' "$GOAL_HEADER" "$text"
+}
+
 function claude_prompt() {
-  local session
-  session=$(jq -r '.session_id // empty')
-  readonly session
+  local input session dir
+  input=$(cat)
+  readonly input
+  session=$(jq -r '.session_id // empty' <<< "$input")
+  dir=$(jq -r '.cwd // empty' <<< "$input")
+  readonly session dir
   [ -n "$session" ] && start "$session"
+  # Claude Code adds the stdout of a UserPromptSubmit hook to the context.
+  [ -n "$dir" ] && goal "$dir"
   return 0
 }
 
@@ -134,11 +165,12 @@ case "${1:-}" in
   start) start "$2" ;;
   check) check "$2" "$3" ;;
   notice) notice "$2" ;;
+  goal) goal "$2" ;;
   claude-prompt) claude_prompt ;;
   claude-stop) claude_stop ;;
   claude-session-start) claude_session_start ;;
   *)
-    echo "Usage: $0 start <session> | check <session> <dir> | notice <dir> | claude-prompt | claude-stop | claude-session-start" >&2
+    echo "Usage: $0 start <session> | check <session> <dir> | notice <dir> | goal <dir> | claude-prompt | claude-stop | claude-session-start" >&2
     exit 2
     ;;
 esac

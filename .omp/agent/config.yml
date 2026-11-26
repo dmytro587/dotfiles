@@ -107,3 +107,4 @@ recap:
   enabled: false
 bash:
   gitGuard: true
+personality: none
