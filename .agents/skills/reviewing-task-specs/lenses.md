@@ -1,46 +1,39 @@
-# Reviewer lenses
+# Reviewer questions
 
-Pass the common rules and one lens to each reviewer subagent, word for word, with the input paths.
+Pass the common rules, the "Whole task" questions and, when the review has a focus, the "Focus spec" checks to the reviewer, word for word, with the input paths.
 
-## Common rules (for every lens)
+## Common rules
 
-- You only read. Do not change, create or delete files. Do not run commands that change state.
-- You have no history of this work. Read the spec as a new teammate who knows software but not this project.
-- Read the spec and `progress.md` first. You can read source code in the repository to check a claim. Do not read other files in `docs/task/` unless the caller gave them to you.
-- Report only what the lens asks for. If the lens finds nothing, write "No finding" for that lens. Do not invent a finding to fill the report.
+- You only read files. Do not change, create or delete files. Do not run commands that reach live systems: no `kubectl`, no port-forward, no cloud CLI, no database client, even read-only. Do not start subagents.
+- You have no history of this work. Read as a new senior teammate who knows the technology but not this project.
+- Read `progress.md` first: Goal, acceptance criteria, Next action, State, Decisions, Known risks, Open questions. Then read every other file in the task folder. Do not open earlier review files (`spec-review/`, `*-review.md`) or the PR review folder (`review/`). Read source code to check a claim that decides a finding.
+- A limit that the user already accepted in `progress.md` is not a finding, unless the files state it wrongly, or a cheap way around it exists that nobody weighed.
+- Report only real problems. If a question finds nothing, write "No finding". Do not invent findings to fill the report.
 - For each finding, give:
-  - **Severity:** Blocker (the next phase builds on a wrong point), Major (the gap changes the design or the next phase's work), or Nit (wording or placement).
-  - **Place:** the section heading or the lines of the spec.
-  - **Problem:** what is wrong, and why it matters.
-  - **Proposed fix and its cost:** each fix has a cost (more work, a new risk, a lost option). State it. A fix without a cost is not complete.
-- Mark what you observed in the spec or the code, and what you infer.
-- No filler, no praise, no summary of your tool use.
+  - **Severity:** Blocker (a stage or the Next action builds on a wrong point), Major (the gap changes the design or the work of a stage), or Nit (wording or placement; at most 5).
+  - **Stages:** the stages or files involved.
+  - **Place:** the file and section.
+  - **Problem:** what is wrong, and why it matters for the Goal.
+  - **Proposed fix and its cost:** each fix has a cost (more work, a new risk, a lost option). State it.
+  - **Observed or inferred:** observed in a file or the code (path and line), or inferred.
+- Start with a verdict of 3 to 5 sentences: does the task, as written, reach its Goal, and what blocks it most. No filler, no praise, no summary of tool use. Keep the report under 2500 words.
 
-## New teammate
+## Whole task (always)
 
-1. Write a paraphrase first, under two headings: **What this proposes** and **How the current system works, as the spec describes it** (2 to 5 sentences each). The caller compares it with the intent; a wrong paraphrase is a finding. If you cannot write a paraphrase of a section, that section is a Blocker.
-2. List the project terms, systems and names that the spec uses without a definition or a link. Do not list general engineering terms.
-3. List the steps or facts that the spec assumes the reader already knows.
-4. List the places where two parts of the spec say different things (for example, a goal that a scenario contradicts).
+1. **Goal and criteria.** For each sentence of the Goal and each acceptance criterion: do the stages together deliver it? Name each one that no stage delivers, or that the files claim but the decided design does not give.
+2. **Gaps that no stage owns.** A path, caller, object, risk or follow-up that no stage and no backlog item owns.
+3. **Conflicts.** Places where two stages contradict each other, or contradict the Decisions, the Known risks or the Goal. For example, one stage assumes a fact that another stage changes.
+4. **Order.** Does the order work? Does a stage use a result that a later stage makes? Does the order leave an exposure window that the files do not state?
+5. **Combined rollback.** For each point in the order: the state after rolling back one stage while the others stay live. Flag a rollback that removes something that a live stage depends on.
+6. **Lasting effect.** What would detect it if a result silently stops working after the task ends (a deleted object, a changed setting, an upgrade)? Flag a result that only a one-time test proves.
+7. **Next action.** Is the recorded Next action the right next step? Is anything missing that must happen before it?
 
-## Failure and reversal
+## Focus spec (when the review has one)
 
-1. List the trade-offs that the spec accepts as unavoidable. For each one, check whether a different order, a split, or an existing mechanism removes it. If none does, say so; a real limit is not a finding.
-2. For each change and each rollback step, state the system state that it leaves. Flag a rollback that removes one control and keeps a second control that depended on it.
-3. State what would detect it if the change silently stops working after rollout (a deleted object, a changed label, an upgrade). Flag a spec where only a one-time test proves the result.
-4. List the single points of failure that the change creates or makes more important.
+Check the focus spec in detail, and always against the whole task:
 
-## Simplicity and scope
-
-1. Check that the spec fixes the root cause, not a symptom.
-2. Flag parts that are built for a need that the spec does not state (speculative features, early optimization).
-3. Search the repository for an existing pattern, file or tool that the spec could reuse or follow (for example, where similar manifests or tests already live). Name the path.
-4. Check that the scope does not mix in work that another task or team owns. Flag a dependency that the spec lists as its own deliverable.
-5. Flag low-level detail in a section that should describe structure and data flow.
-
-## Implementation readiness
-
-1. Check that an implementer can execute each step without an important decision of their own. List each open decision that a step hides ("path not decided", "if the question allows").
-2. Check that each changed file, resource or setting is named, with what changes and why.
-3. Check that each step has a check that proves it is done. What evidence would reveal that the step went wrong? Will that evidence still be available when the check runs?
-4. Check that the order of the steps works: no step uses a result that a later step makes.
+1. **Fit.** What does this spec contribute to the Goal and the criteria? Does it claim more or less than that? Does it agree with the other stages and the Decisions?
+2. **Paraphrase.** Write what the spec proposes, in 2 to 5 sentences. If a section cannot be paraphrased, that section is a Blocker. Name the steps or facts that a new reader cannot follow from the task files.
+3. **Readiness.** Can an implementer run each step without an important decision of their own? Is each changed file, resource or setting named, with what changes? Does each step have a check that proves it, and will that evidence still exist when the check runs? Does the order of the steps work?
+4. **Failure and reversal.** What state does each change and each rollback step leave? Which trade-offs does it accept, and does a different order, a split or an existing mechanism remove one? Which single points of failure does it create?
+5. **Simplicity.** Does it fix the root cause? Does it build for a need that no file states? Does the repository already have a pattern, file or tool it could reuse? Name the path.

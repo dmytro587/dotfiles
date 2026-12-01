@@ -11,6 +11,8 @@ Write a procedure an operator can follow from the current state to the intended 
 
 Read the relevant deployment entry point, configuration, and release automation. Identify what already exists, what automation actually applies, and what requires manual intervention. A file in the repository does not prove the release applies it.
 
+List the environments from the team's environment inventory (for GoodKey: the `goodkey-cluster-operations` skill and `deploy/README.md`), not from the release workflows. An environment that no workflow deploys, such as one updated by hand, still needs the step, often with a different procedure. Contrast: a change that only the release workflow applies, with no manual part, needs no environment list.
+
 Document manual changes and the commands that invoke automation. Reference maintained configuration instead of duplicating it. Assume established operator setup; add prerequisites and checks only when this migration needs them. Mark missing inputs or unresolved decisions explicitly; do not invent values or executable procedures.
 
 ## Write executable actions
@@ -42,23 +44,21 @@ Unless the user requests another format, use one parent checkbox per action and 
 
 Put shared instructions under the parent and environment-specific values or commands under each child. Use the actual environment names; keep completion checks inside the matching environment item. Track every required action. Mark the parent complete only when all applicable children are complete; preserve reported progress.
 
-Inside a parent item, do not mix the action, its effect, the completion check, and failure handling in one paragraph. Give each kind of information its own labeled line, and include only the labels that apply:
+Write each action as a bold title that says when and what, the commands that change something, and the check as a sentence:
 
-```markdown
-- [ ] **1. Do X.**
-
-  **What to do:** the action, with its command block if it has one.
-
-  **What it changes:** the effect on the target, and what stays unchanged.
-
-  **Expected result:** the observable completion condition.
-
-  **If it fails:** how to recover, and whether repeating the action is safe.
-
-  **Notes:** caveats that affect execution, one per bullet.
-  - [ ] Canary
+````markdown
+- [ ] **After the release:** set the new command and scale back up, then check that both workers are ready.
+  ```bash
+  kubectl patch deployment avatar-sync-worker ...
+  kubectl scale deployment avatar-sync-worker bulk-email-worker --replicas=1
+  ```
+  - [ ] Staging
   - [ ] Production
-```
+````
+
+- Put only commands that change state in the block. Write checks as a sentence ("check that X and Y are ready"), not as read-only commands such as `kubectl rollout status` or `kubectl get`. Contrast: a read whose value a later command uses (for example `IMAGE=$(kubectl get ...)`) stays.
+- An action that runs anyway, such as the release, is the time reference in a title ("Before the release:"), not a step. Contrast: a workflow that the operator must start only for this migration is a step.
+- Add a separate line for the effect, the failure, or a rerun only for a step that cannot be undone, or whose failure needs a recovery that the command does not make obvious. Contrast: `scale` and `patch` can be repeated or reverted, so they get no extra lines. Do not write that a step is safe to repeat.
 
 ## Preserve state and handle repetition
 

@@ -424,6 +424,10 @@ Check what the agent would do in each case. If a rule adds work that does not se
 
 **Example:** Replace “Include a rollback plan when appropriate” with “For a proposed change to deployed state, explain how to reverse it or state that it cannot be reversed. This helps the operator decide whether to accept the change. A live configuration update needs this information. A read-only diagnosis does not.”
 
+**Make each example carry its deciding fact.** An example teaches only the facts that it states. Write contrast cases as a minimal pair: the same kind of action on both sides, with only the deciding fact changed (for example, "file the issue" stays when the user wants it now, and leaves when the user moved it to the backlog). Read each example without the conversation that produced it. If a reader could take the action, the tool or the file as the reason, add the deciding fact or change the example.
+
+**State the property, not a list of cases.** A rule that allows or forbids an action only in listed cases sends every unlisted case to the default, so each failure adds one more case. Write the property that decides (for example "remove what is no longer true, after its outcome is in its home") and the guard that protects the rule's purpose; mark listed cases as examples. Keep a closed list only when something outside the skill fixes the cases, such as a protocol or the allowed values of an API.
+
 **Success criteria:** The rule solves the original problem without adding unnecessary work or blocking a valid path. Different allowed choices are not a failure when readers agree on the rule's boundaries.
 
 ## Diagnose Rule Failures Before Tightening
@@ -433,6 +437,7 @@ Check why the agent took the wrong action:
 - **Unclear rule:** The agent read the trigger or action differently. State what to observe and what to do.
 - **Overbroad rule:** The agent followed the wording, but it blocked valid work. Narrow the trigger or state what to do on that path.
 - **Valid rule ignored:** The agent understood the applicable boundary but bypassed it. Name the specific workaround to avoid, then verify that the change still permits valid alternatives.
+- **Rule lists cases:** The case was not on the rule's list, so the agent took the default. When the same rule fails a second time after a case was added, do not add another case: restate the rule as its property (see "State the property, not a list of cases").
 
 For example, if an approval rule blocks read-only diagnosis, narrow it to the changes that need approval. If the agent knows that a production change requires approval but treats approval for a different change as sufficient, say that approval must cover the specific change.
 

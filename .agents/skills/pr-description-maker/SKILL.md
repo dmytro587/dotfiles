@@ -93,7 +93,7 @@ The examples below show each side of the choice. They are not limits.
 | Changes | What are the separate parts of this PR? | Several separate changes. For a fix: Background, Problem with one example, Fix. For a feature: What it adds, How it works. Use the shape in "Changes section" below | One change that the text above already describes. A few lines of diff that the reviewer sees in the PR diff add nothing: show a structure the diff does not show, or show nothing |
 | Other changes | What was done outside the task? | A refactor made along with the task | Nothing outside the task |
 | Testing | What can a reviewer not see from CI? | Behavior that the tests do not cover, manual steps with their result, or a test coverage list in a details block. Put these under their own `## Testing` heading, not under another section | Only that CI passed, because the PR shows it. Also syntax, format, or `git diff --check` results, or failures that must be fixed before merge |
-| Manual migrations | What must an operator do by hand? | Infra changes need follow-up. Use a todo list: each item starts with `- [ ]` and a verb. Follow "Manual migrations list" below | No manual follow-up |
+| Manual migrations | What must an operator do by hand? | Any action on a cluster or environment that CI/CD does not apply, whatever kind of change causes it. Follow "Manual migrations list" below | CI/CD applies every change |
 | Notes | What else could surprise the reader? | A rollout or deployment scope note | Nothing else |
 
 When you use a diagram, show actual runtime behavior with accurate labels, not speculative or future components. In Mermaid sequence diagrams, do not put `;` or `#` in message text: `;` ends the statement and breaks the diagram.
@@ -134,13 +134,14 @@ Show the complete target shape instead when most of it is new, or when diff nota
 
 ## Manual migrations list
 
+Every action on a cluster or environment that CI/CD does not apply goes in this list, also when a code change causes it (for example, a moved file that a Deployment command in the cluster still names). Use the `write-migration-steps` format.
+
 The list is the record of the rollout. An operator ticks it by hand, before and after the merge, so it must show what was really done and where.
 
-- An action that runs on more than one target (cluster, namespace, region, environment) is one parent checkbox with one child checkbox for each target. Name each child by its real target, for example `- [ ] test-a, namespace default`. Text that is the same for every target goes under the parent. A command or value that differs per target goes in its child.
+- An action that runs on more than one target (cluster, namespace, region, environment) is one parent checkbox with one child checkbox for each target. Name each child by the environment name the team uses, for example `- [ ] Staging`. Add a cluster, context or namespace only where a command needs a value that the environment name does not give, for example a non-default namespace. Text that is the same for every target goes under the parent. A command or value that differs per target goes in its child.
 - Do not write "do the same for the other clusters" or "repeat for production". Do not list the targets as plain bullets, in a sentence, or in a table under one checkbox. A target without its own checkbox cannot be marked done, so the list cannot show where the action is still open.
 - An action that runs once for the whole system, such as one schema migration, has no children.
 - A tick records an action that was done. A rebuild of the description must not remove it. Before you rebuild a description file, and before you publish over a live PR body, read the ticks in the existing list, and in the live body too, because the operator ticks there. Keep each tick on its item. If a ticked item is not in the new list, tell the user; do not drop it silently.
-- When each step needs its own result and recovery lines, use the `write-migration-steps` skill.
 
 ## Writing Guidance
 

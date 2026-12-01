@@ -37,8 +37,8 @@ read -r -d '' REQUEST <<'EOF'
 Files in docs/task/ changed in this turn. Before you end the turn, follow the `tracking-task-progress` skill (load it if it is not loaded): read all of progress.md and each other file in docs/task/ that tracks the same work (for example a checklist in PR_DESCRIPTION.md), and make them match the current state.
 - Update: Next action, a status that is no longer true, and the checklist box of finished work (tick it). If a file moved, update the links to it.
 - Replace a record that changed. Do not add a second record next to it.
-- Remove a record only where the skill says so, and only after its outcome is written in its home (a State line, a decision, or a context file): a resolved open item, a temporary decision whose "Until" step or event happened, a risk that a confirmed mitigation removed. A risk that still applies after the step stays.
-- Never delete the record of finished work: State lines of finished steps and their results, checklist items, decisions that still hold, or context file content.
+- Parts that show the current state (for example Next action, open questions and risks, Dependencies, blocker lists, dependency diagrams) hold only what is still true. Remove an item that is no longer true, after its outcome is in its home (a State line, a decision, the backlog, or a context file). A risk that still applies stays.
+- Records stay: State lines of finished steps and their results, checklist items, decisions that still hold, and context file content. Change their status; do not delete them.
 - If you are not sure that an item is resolved, keep it and say so to the user.
 EOF
 readonly REQUEST
