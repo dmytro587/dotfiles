@@ -39,6 +39,7 @@ Files in docs/task/ changed in this turn. Before you end the turn, follow the `t
 - Replace a record that changed. Do not add a second record next to it.
 - Parts that show the current state (for example Next action, open questions and risks, Dependencies, blocker lists, dependency diagrams) hold only what is still true. Remove an item that is no longer true, after its outcome is in its home (a State line, a decision, the backlog, or a context file). A risk that still applies stays.
 - Records stay: State lines of finished steps and their results, checklist items, decisions that still hold, and context file content. Change their status; do not delete them.
+- If a step became done in this turn, check the next milestone as the skill says ("Check the next milestone before you report one done"). If your reply did not brief it, give the brief now.
 - If you are not sure that an item is resolved, keep it and say so to the user.
 EOF
 readonly REQUEST
@@ -55,7 +56,7 @@ readonly REVIEW_REQUEST
 
 readonly SESSION_NOTICE='This worktree has a ./docs/task/ folder. Before other work, load the `tracking-task-progress` skill and read ./docs/task/progress.md. If progress.md does not exist, ask the user.'
 
-readonly GOAL_HEADER='Goal of the task in this worktree, from docs/task/progress.md. Before the final reply, compare the reply with it (see the `tracking-task-progress` skill):'
+readonly GOAL_HEADER='Goal of the task in this worktree, from docs/task/progress.md. Before the final reply, compare the reply with it (see the `tracking-task-progress` skill). If this turn finishes a milestone, first check the next one (`tracking-task-progress`, "Check the next milestone before you report one done"), then end the reply with its brief:'
 
 function marker_path() {
   echo "$MARKER_DIR/$(printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '_')"

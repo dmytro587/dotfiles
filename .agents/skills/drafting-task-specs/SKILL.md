@@ -26,6 +26,6 @@ If `docs/task/` exists, use `tracking-task-progress`: read its `progress.md` fir
 
 ## Close the review loop
 
-Use `reviewing-task-specs` on a tracked spec. For an untracked or chat-only draft, give fresh read-only reviewers the draft and applicable lenses from that skill; return findings in the requested medium without creating tracking files. If review is not authorized, offer it unless explicitly excluded. If independent review is unavailable, say it did not run.
+Use `reviewing-task-specs` on a tracked spec. For an untracked or chat-only draft, give one fresh read-only reviewer the draft, the task context it belongs to, and the questions from that skill; return findings in the requested medium without creating tracking files. If review is not authorized, offer it unless explicitly excluded. If independent review is unavailable, say it did not run.
 
 In a requested draft-and-review pass, correct evidence-backed omissions within the agreed design and recheck the affected finding. Ask before a fix changes scope, a confirmed choice, or accepted risk. Deliver the reviewed spec or identify the blocker and next actor. Do not start implementation.

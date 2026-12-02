@@ -41,7 +41,7 @@ Do not start a reviewer without one of these.
    - Drop a finding that is false, or that another task file already answers with no gap left. List the dropped ones in one line each, with the reason.
    - Mark a finding **Known** when a task file already records it as an open risk or question; link the place.
    - Keep each remaining finding as **New**.
-6. **Write the review file** (format below). No subagent creates or edits files in `./docs/task/`. Then give the user a short summary: the verdict, the counts, and each Blocker and Major finding in one sentence with your lean.
+6. **Write the review file** (format below). No subagent creates or edits files in `./docs/task/`. Rewrite the report to the writing rules in AGENTS.md before you save it. Then give the user a short summary: the verdict, the counts, and each Blocker and Major finding in one sentence with your lean.
 7. **Apply authorized fixes.** Change a spec only for findings the user decided to fix. In a requested draft-and-review pass, the drafting agent may correct evidence-backed omissions within the agreed design. Ask before changing scope, a confirmed choice, or an accepted risk.
 
 ## Reviewer rules
