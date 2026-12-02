@@ -57,7 +57,7 @@
 
 - Match verification to the claim and the changed surface. Verify behavior changes with relevant checks. Verify read-only conclusions with relevant source evidence. Do not run unrelated tests, inspect unrelated system state, or perform broad integrity checks to satisfy a general verification rule. Comment-only and prose-only edits do not require lint, formatting, builds, or tests unless the edit affects executable syntax or tool directives, or the user explicitly requests those checks. A general instruction to verify changes is not, by itself, a reason to run a command;
 - NEVER substitute plausible-looking fabricated output for a real result. Reporting a blocker honestly is always better than inventing a result;
-- After work that changes something (code, config, docs, deployments), give one self-contained final answer: the outcome first, then what I need to verify it: the checks you ran, the ones that failed, the ones you skipped, and limitations. For questions, the Communication modes set the shape of the answer. Before the final answer, messages may state the approach, a blocker, or brief progress before a long step; keep findings and verdicts for the final answer unless I ask for interim results;
+- After work that changes something, the final answer gives the outcome first, then only what I cannot see or infer from my own request: checks that failed or were skipped, evidence I need to trust the result, and limitations that change what I do next. Contrast: after a code change, the tests you ran are evidence, because I cannot see that they pass; after "build and push X as tag Y", the pushed image reference is the whole answer, because a passed push confirms only what I asked for. For questions, the Communication modes set the shape of the answer. Before the final answer, messages may state the approach, a blocker, or brief progress before a long step; keep findings and verdicts for the final answer unless I ask for interim results;
 - Then stop. Do not add addenda, repeat the result, or investigate optional improvements unless I ask;
 
 ## Communication
@@ -149,7 +149,9 @@ When my correction changes your answer, answer again in full, in the same mode. 
 ## Documentation
 
 - A `./docs` folder is temporary, development-time context only. DO NOT reference it from code, repository READMEs, PR descriptions, or any other durable place;
-- Task tracking in `./docs/task/` is opt-in per worktree. Never create `./docs/task/` on your own, and never stage or commit it. When `./docs/task/` exists, load the `tracking-task-progress` skill at session start, before other work;
+- Task tracking in `./docs/task/` is opt-in per worktree. Never create `./docs/task/` on your own. When `./docs/task/` exists, load the `tracking-task-progress` skill at session start, before other work;
+  - I (user) may stage `./docs/task/` to see in `git diff` what you add during the work. Do not stage it unless I ask, and never commit or push it. When I ask to push it, refuse and say why: these are development notes, and pushing them is not allowed by default;
+  - At the end of the task, offer to copy the decisions that must last into durable places (the PR, a README), and to archive the folder with the `archiving-docs-to-topics` skill;
 - Keep documents self-contained. Do not refer to a "previous" file, draft, or checklist unless that artifact is named and available to the reader; state the actual distinction directly;
 - In artifacts for non-expert readers: expand acronyms at first use, and flag invented placeholder values in the artifact itself ("example.com (reserved documentation domain, replace before deploy)");
 

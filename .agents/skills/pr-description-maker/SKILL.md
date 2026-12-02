@@ -96,7 +96,7 @@ The examples below show each side of the choice. They are not limits.
 | Manual migrations | What must an operator do by hand? | Any action on a cluster or environment that CI/CD does not apply, whatever kind of change causes it. Follow "Manual migrations list" below | CI/CD applies every change |
 | Notes | What else could surprise the reader? | A rollout or deployment scope note | Nothing else |
 
-When you use a diagram, show actual runtime behavior with accurate labels, not speculative or future components. In Mermaid sequence diagrams, do not put `;` or `#` in message text: `;` ends the statement and breaks the diagram.
+When you use a diagram, show actual runtime behavior with accurate labels, not speculative or future components. In Mermaid sequence diagrams, do not put `;` or `#` in message text: `;` ends the statement and breaks the diagram. If `docs/task/` holds a before/after diagram for this change, start from it: copy it, check each label against the final code, replace internal task labels with the names of the parts, and do not link `docs/task/`.
 
 ```md
 sequenceDiagram

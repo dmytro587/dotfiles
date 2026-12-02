@@ -37,7 +37,7 @@ Do not use it when the user asked for depth on one detail on purpose, for a quic
 7. **Build the tree.** The purpose is the root. Each item sits under the item it serves, once. The tree fits one screen.
 8. **Look at the whole.** Next to the tree, list what applies: orphans (items that serve nothing), duplicates, contradictions, reopened items, risks nobody accepted, and what changes compared with the current plan. "Nothing changes; the current plan holds" is a valid result.
 9. **Show it and stop.** Give the short answer (the root and the main change) in the first lines, then the tree, then the lists, then the questions, ordered by how much each answer changes the tree. Record nothing until the user confirms.
-10. **After confirmation**, if the task has docs, restructure them in the tree's order. Follow the doc skill in use (for `./docs/task/`, `tracking-task-progress`). Put the tree at the head of the entry doc, so that each new item is placed under a node or flagged as an orphan.
+10. **After confirmation**, if the task has docs, restructure them in the tree's order. Follow the doc skill in use (for `./docs/task/`, `tracking-task-progress`). Put the tree at the head of the entry doc (for `./docs/task/`, the task map in `spec.md`), so that each new item is placed under a node or flagged as an orphan.
 
 ## Limits
 

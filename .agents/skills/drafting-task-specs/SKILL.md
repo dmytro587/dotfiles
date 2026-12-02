@@ -22,7 +22,7 @@ Establish the intended outcome, binding constraints, scope, and what would count
 
 Use decision order, not conversation order: outcome → constraints → chosen approach and why → work and dependencies → acceptance checks. Omit parts that add nothing. Split work only where ownership, independent delivery, or rollback warrants it. Use `write-migration-steps` if a change to deployed state needs an ordered rollout.
 
-If `docs/task/` exists, use `tracking-task-progress`: read its `progress.md` first and put the draft in the existing structure. Do not initialize a new tracking folder for the spec. Without tracking, use the requested destination or draft in chat. Keep confirmed decisions distinct from proposals.
+If `docs/task/` exists, use `tracking-task-progress`: read its `progress.md` and `spec.md` first and put the draft in the existing structure: a task design or plan goes in `tasks/`, and a change to the Goal or an acceptance criterion goes in `spec.md` only after the user confirms it. Do not initialize a new tracking folder for the spec. Without tracking, use the requested destination or draft in chat. Keep confirmed decisions distinct from proposals.
 
 ## Close the review loop
 

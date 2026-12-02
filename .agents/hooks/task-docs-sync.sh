@@ -11,18 +11,26 @@
 # It also tells the agent at session start that the worktree has ./docs/task/, so the
 # load of the tracking-task-progress skill does not depend on the agent's memory.
 #
-# On each user prompt it repeats the Goal section of progress.md. In a long session the
-# agent loses the goal under the details; the copy next to the latest message keeps it
-# in view.
+# On each user prompt it repeats the Goal section of spec.md (progress.md in task folders
+# made before spec.md existed). In a long session the agent loses the goal under the
+# details; the copy next to the latest message keeps it in view.
+#
+# When docs/task changed and the folder has spec.md, the end-of-turn request also lists
+# the findings of lint-task-docs.sh from the tracking-task-progress skill. Older folders
+# are not linted here, because the findings would push the agent into a restructure
+# that the user did not ask for. Size warnings come under their own header that asks
+# for no fix: a hard size limit made agents shorten text to fit the number. The mark
+# holds the word count of progress.md at the prompt, so that the size warning needs
+# growth in the turn, not only a large file.
 #
 # Shared by Claude Code (hooks in ~/.claude/settings.json) and OMP
 # (~/.omp/agent/extensions/task-docs-sync.ts).
 #
 # Usage:
-#   task-docs-sync.sh start <session>          mark the start of a user prompt
+#   task-docs-sync.sh start <session> [<dir>]  mark the start of a user prompt
 #   task-docs-sync.sh check <session> <dir>    print the request when docs/task changed since the mark
 #   task-docs-sync.sh notice <dir>             print the session-start notice when docs/task exists
-#   task-docs-sync.sh goal <dir>               print the Goal section of docs/task/progress.md with its header
+#   task-docs-sync.sh goal <dir>               print the Goal section of docs/task/spec.md (or progress.md) with its header
 #   task-docs-sync.sh claude-prompt            Claude Code UserPromptSubmit hook, hook JSON on stdin
 #   task-docs-sync.sh claude-stop              Claude Code Stop hook, hook JSON on stdin
 #   task-docs-sync.sh claude-session-start     Claude Code SessionStart hook, hook JSON on stdin
@@ -35,7 +43,7 @@ readonly MARKER_DIR="${TMPDIR:-/tmp}/task-docs-sync"
 # rules that agents break most: what to update, and what must stay.
 read -r -d '' REQUEST <<'EOF'
 Files in docs/task/ changed in this turn. Before you end the turn, follow the `tracking-task-progress` skill (load it if it is not loaded): read all of progress.md and each other file in docs/task/ that tracks the same work (for example a checklist in PR_DESCRIPTION.md), and make them match the current state.
-- Update: Next action, a status that is no longer true, and the checklist box of finished work (tick it). If a file moved, update the links to it.
+- Update: the status banner, Next action, a status that is no longer true, and the checklist box of finished work (tick it). Status lives only in the State section of progress.md. If a file moved, update the links to it.
 - Replace a record that changed. Do not add a second record next to it.
 - Parts that show the current state (for example Next action, open questions and risks, Dependencies, blocker lists, dependency diagrams) hold only what is still true. Remove an item that is no longer true, after its outcome is in its home (a State line, a decision, the backlog, or a context file). A risk that still applies stays.
 - Records stay: State lines of finished steps and their results, checklist items, decisions that still hold, and context file content. Change their status; do not delete them.
@@ -54,9 +62,16 @@ This is a PR review (docs/task/review/, see the `tracking-pr-reviews` skill). Wh
 EOF
 readonly REVIEW_REQUEST
 
+readonly LINT_HEADER='Fix these findings of lint-task-docs.sh (tracking-task-progress skill) before you end the turn:'
+readonly SIZE_HEADER='Size warnings of lint-task-docs.sh, for information. Do not shorten text to make them go away:'
+
+# Relative to this file, so it works from the dotfiles copy and from ~/.agents/hooks.
+LINT="$(dirname "${BASH_SOURCE[0]}")/../skills/tracking-task-progress/lint-task-docs.sh"
+readonly LINT
+
 readonly SESSION_NOTICE='This worktree has a ./docs/task/ folder. Before other work, load the `tracking-task-progress` skill and read ./docs/task/progress.md. If progress.md does not exist, ask the user.'
 
-readonly GOAL_HEADER='Goal of the task in this worktree, from docs/task/progress.md. Before the final reply, compare the reply with it (see the `tracking-task-progress` skill). If this turn finishes a milestone, first check the next one (`tracking-task-progress`, "Check the next milestone before you report one done"), then end the reply with its brief:'
+readonly GOAL_HEADER='Goal of the task in this worktree, from docs/task/%s. Before the final reply, compare the reply with it (see the `tracking-task-progress` skill). If this turn finishes a milestone, first check the next one (`tracking-task-progress`, "Check the next milestone before you report one done"), then end the reply with its brief:'
 
 function marker_path() {
   echo "$MARKER_DIR/$(printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '_')"
@@ -67,8 +82,17 @@ function worktree_root() {
   git -C "$1" rev-parse --show-toplevel 2>/dev/null || echo "$1"
 }
 
+# The mark is a file whose time is the start of the turn. With a directory, it also holds
+# the word count of progress.md at that time.
 function start() {
-  mkdir -p "$MARKER_DIR" && touch "$(marker_path "$1")"
+  local marker words=""
+  marker=$(marker_path "$1")
+  readonly marker
+  if [ -n "${2:-}" ] && [ -f "$(worktree_root "$2")/docs/task/progress.md" ]; then
+    words=$(wc -w < "$(worktree_root "$2")/docs/task/progress.md" | tr -d ' ')
+  fi
+  readonly words
+  mkdir -p "$MARKER_DIR" && printf '%s' "$words" > "$marker"
 }
 
 function check() {
@@ -87,8 +111,28 @@ function check() {
     if [ -d "$root/docs/task/review" ]; then
       printf '%s\n' "$REVIEW_REQUEST"
     fi
+    lint_findings "$root/docs/task" "$marker"
     printf '%s\n' "$CLOSING"
   fi
+}
+
+# Arguments: the task folder, the mark file.
+function lint_findings() {
+  local baseline output hard size
+  [ -f "$1/spec.md" ] && [ -f "$LINT" ] || return 0
+  baseline=$(cat "$2" 2>/dev/null)
+  readonly baseline
+  if [[ "$baseline" =~ ^[0-9]+$ ]]; then
+    output=$(bash "$LINT" --task-dir "$1" --baseline-words "$baseline" 2>/dev/null)
+  else
+    output=$(bash "$LINT" --task-dir "$1" 2>/dev/null)
+  fi
+  readonly output
+  hard=$(grep -v '^size-warning: ' <<< "$output")
+  size=$(grep '^size-warning: ' <<< "$output")
+  readonly hard size
+  [ -z "$hard" ] || printf '%s\n%s\n' "$LINT_HEADER" "$hard"
+  [ -z "$size" ] || printf '%s\n%s\n' "$SIZE_HEADER" "$size"
 }
 
 function notice() {
@@ -100,10 +144,18 @@ function notice() {
 }
 
 function goal() {
-  local root text
+  local root goal_file text
   root=$(worktree_root "$1")
   readonly root
-  [ -f "$root/docs/task/progress.md" ] || return 0
+  # Task folders made before spec.md existed keep the Goal in progress.md.
+  if [ -f "$root/docs/task/spec.md" ]; then
+    goal_file=spec.md
+  elif [ -f "$root/docs/task/progress.md" ]; then
+    goal_file=progress.md
+  else
+    return 0
+  fi
+  readonly goal_file
   # The section runs to the next heading of level 1 or 2. Blank lines at its edges are
   # dropped.
   text=$(awk '
@@ -112,10 +164,11 @@ function goal() {
     inside && NF { started = 1 }
     inside && started { lines[++count] = $0; if (NF) last = count }
     END { for (i = 1; i <= last; i++) print lines[i] }
-  ' "$root/docs/task/progress.md")
+  ' "$root/docs/task/$goal_file")
   readonly text
   [ -n "$text" ] || return 0
-  printf '%s\n\n%s\n' "$GOAL_HEADER" "$text"
+  # shellcheck disable=SC2059 # the header is a constant format with one %s
+  printf "$GOAL_HEADER\n\n%s\n" "$goal_file" "$text"
 }
 
 function claude_prompt() {
@@ -125,7 +178,7 @@ function claude_prompt() {
   session=$(jq -r '.session_id // empty' <<< "$input")
   dir=$(jq -r '.cwd // empty' <<< "$input")
   readonly session dir
-  [ -n "$session" ] && start "$session"
+  [ -n "$session" ] && start "$session" "$dir"
   # Claude Code adds the stdout of a UserPromptSubmit hook to the context.
   [ -n "$dir" ] && goal "$dir"
   return 0
@@ -144,7 +197,7 @@ function claude_stop() {
   # starts with no user prompt (a background task notice, a scheduled wake-up) gets the
   # same request again.
   if [ "$(jq -r '.stop_hook_active // false' <<< "$input")" = "true" ]; then
-    start "$session"
+    start "$session" "$dir"
     return 0
   fi
   request=$(check "$session" "$dir")
@@ -163,7 +216,7 @@ function claude_session_start() {
 }
 
 case "${1:-}" in
-  start) start "$2" ;;
+  start) start "$2" "${3:-}" ;;
   check) check "$2" "$3" ;;
   notice) notice "$2" ;;
   goal) goal "$2" ;;

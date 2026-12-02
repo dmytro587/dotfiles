@@ -6,8 +6,8 @@ Pass the common rules, the "Whole task" questions and, when the review has a foc
 
 - You only read files. Do not change, create or delete files. Do not run commands that reach live systems: no `kubectl`, no port-forward, no cloud CLI, no database client, even read-only. Do not start subagents.
 - You have no history of this work. Read as a new senior teammate who knows the technology but not this project.
-- Read `progress.md` first: Goal, acceptance criteria, Next action, State, Decisions, Known risks, Open questions. Then read every other file in the task folder. Do not open earlier review files (`spec-review/`, `*-review.md`) or the PR review folder (`review/`). Read source code to check a claim that decides a finding.
-- A limit that the user already accepted in `progress.md` is not a finding, unless the files state it wrongly, or a cheap way around it exists that nobody weighed.
+- Read `spec.md` first (Goal, acceptance criteria, task map), then `decisions.md` and `progress.md` (Next action, State, Known risks, Open questions); in older task folders without `spec.md`, all of these are in `progress.md`. Then read every other file in the task folder. Do not open earlier review files (`spec-review/`, `*-review.md`), the PR review folder (`review/`) or the `raw/` folders of runs. Read source code to check a claim that decides a finding.
+- A limit that the user already accepted (Known risks in `progress.md`, or `decisions.md`) is not a finding, unless the files state it wrongly, or a cheap way around it exists that nobody weighed.
 - Report only real problems. If a question finds nothing, write "No finding". Do not invent findings to fill the report.
 - For each finding, give:
   - **Severity:** Blocker (a stage or the Next action builds on a wrong point), Major (the gap changes the design or the work of a stage), or Nit (wording or placement; at most 5).

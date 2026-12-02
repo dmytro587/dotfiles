@@ -11,7 +11,7 @@ The session that wrote a task shares its assumptions, so it does not see the gap
 
 ## Every review is a review of the whole task
 
-A spec is one stage of a task. Its value depends on the Goal, the other stages, the order, and the decisions in `progress.md`. A reviewer that reads one file finds gaps that another file already answers, and misses the gaps between files: a criterion that no stage delivers, two stages that contradict each other, a rollback that breaks a stage that is still live.
+A spec is one stage of a task. Its value depends on the Goal, the other stages, the order, and the decisions in `decisions.md` (in older task folders, in `progress.md`). A reviewer that reads one file finds gaps that another file already answers, and misses the gaps between files: a criterion that no stage delivers, two stages that contradict each other, a rollback that breaks a stage that is still live.
 
 So the reviewer always reads the whole task. When the user names one spec, that spec is the **focus**: the reviewer checks it in detail and checks how it fits the whole task. The focus does not narrow the inputs.
 
@@ -32,7 +32,7 @@ Do not start a reviewer without one of these.
 
 ## Steps
 
-1. **Choose the inputs.** Give the reviewer the path of the task folder and of the repository root. It reads `progress.md` first, then every file in the folder. Leave out earlier review files (`spec-review/`, `*-review.md`) and the PR review folder (`review/`): they hold the conclusions of other readers, and the reviewer must form its own. Add files outside the folder (another worktree, a linked PR) when the task depends on them.
+1. **Choose the inputs.** Give the reviewer the path of the task folder and of the repository root. It reads `spec.md` and `progress.md` first (only `progress.md` in older task folders), then every file in the folder. Leave out earlier review files (`spec-review/`, `*-review.md`), the PR review folder (`review/`) and the `raw/` folders of runs (dumps and scripts): they hold the conclusions of other readers, and the reviewer must form its own. Add files outside the folder (another worktree, a linked PR) when the task depends on them.
 2. **Tell the user before you start:** the reviewer count (one), the model, the focus, and the inputs. Start without waiting, unless you need more than one reviewer.
 3. **Start one reviewer.** Use the strongest review model available, at medium effort (in omp: agent kind `reviewer:medium`). A fast or small model (`scout`, `sonic`, a "haiku" model) writes plausible findings that do not hold. Pass the common rules, the "Whole task" questions and, when there is a focus, the "Focus spec" checks from [lenses.md](lenses.md), word for word.
    - A second reviewer needs the user's yes. It gets the same inputs and a different question set, not a different file.
@@ -78,7 +78,7 @@ Reviewed: <date>. Focus: <none | spec path>. Reviewer: <model>, inputs: <folder 
   - Blocker: a stage or the Next action builds on a wrong point.
   - Major: the gap changes the design or the work of a stage.
   - Nit: wording or placement; what is built does not change. Keep at most 5.
-- **Status:** Open (the user has not decided), Fixed (the spec is changed), Moved (now a record in `progress.md`; name it), Rejected (the user decided not to act; give the reason).
+- **Status:** Open (the user has not decided), Fixed (the spec is changed), Moved (now a record in `progress.md` or `decisions.md`; name it), Rejected (the user decided not to act; give the reason).
 - **Proposed fix** column: a few words, so that the user can decide from the table alone. When no fix is known, write "Not decided" and give the options in the detail section.
 - Known findings get one row with the link, and no detail section.
 - `progress.md` gets one State line with the counts and a link. It gets an open item only for a finding that blocks Next action or needs the user's decision now.
