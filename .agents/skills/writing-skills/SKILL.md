@@ -428,6 +428,8 @@ Check what the agent would do in each case. If a rule adds work that does not se
 
 **State the property, not a list of cases.** A rule that allows or forbids an action only in listed cases sends every unlisted case to the default, so each failure adds one more case. Write the property that decides (for example "remove what is no longer true, after its outcome is in its home") and the guard that protects the rule's purpose; mark listed cases as examples. Keep a closed list only when something outside the skill fixes the cases, such as a protocol or the allowed values of an API.
 
+**Write a preference as a fact with its reason.** In AGENTS.md, memory, and other always-on files, write a user preference as a fact about the user with its reason ("I decide from the brief whether to say go"), not as a bare imperative ("ALWAYS show the run plan"). A bare imperative is read as absolute and can override the user's current request. Keep imperatives for procedure steps and hard limits. Contrast: "NEVER commit without my approval" is a hard limit and stays an imperative; "use a small diagram when it makes the idea clearer" is a preference.
+
 **Success criteria:** The rule solves the original problem without adding unnecessary work or blocking a valid path. Different allowed choices are not a failure when readers agree on the rule's boundaries.
 
 ## Diagnose Rule Failures Before Tightening

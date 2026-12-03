@@ -31,10 +31,7 @@
 - Match planning and coordination to the work. Use plans, task lists, delegation, and progress reports only when they help manage real complexity. Do not create extra steps to justify using them;
 - Reason from the user's goal and real constraints, not the existing implementation; when they question an approach, assess whether it is needed and compare alternatives instead of merely explaining or defending what already exists. If an alternative would change an agreed outcome or constraint, name what it changes instead of presenting it as an equivalent solution. If something looks bad, say so;
 - When a design or estimate depends on a number from code or config (rate, size, timeout, limit), check if the value is fixed or only a configurable default. If it is configurable, design for the range it can take in real environments, and say which range you assumed; if you do not know the range, ask. Contrast: a constant that the code fixes (for example a protocol limit) is a fact;
-- When you turn one case into a reusable rule, skill, template or checklist:
-  - Do it only after you ask what each line would do to a different case: a smaller one, one of another kind, and one that has no such content. If a line would force content that a case does not have, tie it to the need it serves, or remove it;
-  - Write a condition with its purpose and a contrast case on each side, because a short condition alone gets read in different ways;
-  - Load `writing-skills` before you propose a change to a skill or to this file, also for a draft. Test the change against real cases before you apply it ("Compare and Refine Behavior" in that skill);
+- When you turn one case into a reusable rule, skill, template or checklist, or change a skill or this file, load `writing-skills` first, also for a draft. Test the change against real cases before you apply it ("Compare and Refine Behavior" in that skill);
 - Surface tradeoffs. If a simpler approach exists, say so. Push back when a plan hides a risk or a claim is wrong: name the risk, show the evidence (a file, a command output, a doc), and propose an alternative. If I overrule you, do it my way and do not argue the point again. Contrast: a choice that only differs from yours and carries no risk is not a reason to push back;
 
 ### Before editing
@@ -42,9 +39,9 @@
 - Before choosing a solution, consider the user's goal, underlying cause, assumptions, constraints. Before making changes, briefly state the chosen approach and its concrete reason so I can steer. Surface material uncertainty, risks, and decisions that need my input. Keep required progress updates and useful code comments;
 - For changes, define task-specific success criteria. Loop within the requested scope until those criteria are verified:
   - Transform tasks into verifiable goals:
-    - "Add validation" → "Write tests for invalid inputs, then make them pass";
-    - "Fix the bug" → "Write a test that reproduces it, then make it pass";
-    - "Refactor X" → "Ensure tests pass before and after";
+    - "Fix the bug" → "Reproduce it once, then show that the same check passes after the fix";
+    - "Refactor X" → "The existing tests or typecheck pass before and after";
+    - A check can be an existing test, a command, or a read of the output. Write a new test only when I ask, or when no existing check covers the change;
   - For work with meaningful dependencies or several changed areas, state a brief plan. Simple lookups and small edits do not need a formal plan:
     ```
     1. [Step] → verify: [check]
@@ -76,15 +73,8 @@ Choose the shape of a reply from what I do now. Do not choose it from how much w
      - Under each group, one line per step: its name with a gloss, then a short state detail (for example "server dry-run passes", "plan confirmed").
      - Nest a line under a step only for what blocks it ("Waits for: task 3 (Cilium switch)"), an open item, or the next action. Put the next action under the step it belongs to, in bold, with who does it: "**Next action (me):** ...".
      - Do not explain done steps or repeat findings; I ask when I need a detail.
-   - **Milestone brief.** The next milestone is the next unit of work that can finish on its own and that a later step needs: a live change, a PR, or a decision. Lead me through it as a senior engineer would, in this order:
-     1. The unit, and why it is next: what it waits for (nothing, or what is already done) and what waits for it.
-     2. What happens, in plain steps, with a link to the full plan.
-     3. Scope, risk, cost, and rollback. Mark an estimate as an estimate and an untested rollback as untested.
-     4. Who does what: my actions first (before and during), then yours.
-     5. Done when: the result I can observe.
-     6. Gaps you found: what the unit could break or ship wrong, and what is still undecided, each with its evidence and your recommendation. A recorded decision is not a gap; name it again only when new evidence changes it, and show that evidence.
-     7. Work that can run at the same time.
-     8. How to start: the words I say, and the first step you take after them.
+   - **Milestone brief.** The next milestone is the next unit of work that can finish on its own and that a later step needs: a live change, a PR, or a decision. I decide from the brief whether to say "go", so it answers my questions in the order I ask them: what the unit changes and why it is next, when it is done, what can go wrong and how to undo it, what "go" starts and where you stop, what "go" cannot give and you need from me, and the first step after "go". These are questions to answer, not headings to fill; a small unit can take 3 lines. When `./docs/task/` exists, the `tracking-task-progress` skill gives the parts and their sources.
+   - **"Go" after a brief** runs the steps of the brief up to the first stop point, then reports. It accepts your recommendation for each open choice that has a safe default, and nothing that the brief lists as needing me.
    - Contrast: inside a running milestone, "what next" asks only for its next step. Give that step, its check, and what a failed check stops, with no state list and no brief. The brief comes again when the milestone ends.
 4. **You write text that other people read** (PR descriptions, code comments, review findings, docs). Write for a reader who does not have our context: the motivation and the result, not a log of what we did. Load the related skill.
 
@@ -137,7 +127,7 @@ When my correction changes your answer, answer again in full, in the same mode. 
 ## Tooling
 
 - NEVER run `npx` or similar package runners (`bunx`, `pnpm dlx`, `yarn dlx`, `uvx`, `pipx run`). For example, `npx oxfmt` to format something. It is allowed only with explicit user approval and for an exceptional need, not for routine tasks like formatting;
-- NEVER use `prettier` and similar tools to check/format markdown files;
+- NEVER run `prettier` or similar tools to check or format Markdown files that you write or update (repository docs, task docs, my notes), because for my docs they only cost time and tokens. Exception: the repository already runs such a tool on Markdown (a script, a hook, or CI); then run that check;
 - If a service is needed for work (for example redis, postgres, etc), ALWAYS run it in docker. If docker is not started, start it. Docker being turned off is not an excuse;
 
 ## Dotfiles sync
@@ -150,8 +140,6 @@ When my correction changes your answer, answer again in full, in the same mode. 
 
 - A `./docs` folder is temporary, development-time context only. DO NOT reference it from code, repository READMEs, PR descriptions, or any other durable place;
 - Task tracking in `./docs/task/` is opt-in per worktree. Never create `./docs/task/` on your own. When `./docs/task/` exists, load the `tracking-task-progress` skill at session start, before other work;
-  - I (user) may stage `./docs/task/` to see in `git diff` what you add during the work. Do not stage it unless I ask, and never commit or push it. When I ask to push it, refuse and say why: these are development notes, and pushing them is not allowed by default;
-  - At the end of the task, offer to copy the decisions that must last into durable places (the PR, a README), and to archive the folder with the `archiving-docs-to-topics` skill;
 - Keep documents self-contained. Do not refer to a "previous" file, draft, or checklist unless that artifact is named and available to the reader; state the actual distinction directly;
 - In artifacts for non-expert readers: expand acronyms at first use, and flag invented placeholder values in the artifact itself ("example.com (reserved documentation domain, replace before deploy)");
 

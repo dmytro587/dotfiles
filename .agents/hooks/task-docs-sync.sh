@@ -71,7 +71,7 @@ readonly LINT
 
 readonly SESSION_NOTICE='This worktree has a ./docs/task/ folder. Before other work, load the `tracking-task-progress` skill and read ./docs/task/progress.md. If progress.md does not exist, ask the user.'
 
-readonly GOAL_HEADER='Goal of the task in this worktree, from docs/task/%s. Before the final reply, compare the reply with it (see the `tracking-task-progress` skill). If this turn finishes a milestone, first check the next one (`tracking-task-progress`, "Check the next milestone before you report one done"), then end the reply with its brief:'
+readonly GOAL_HEADER='Goal of the task in this worktree, from docs/task/%s. Compare your reply with it silently; mention it only as the `tracking-task-progress` skill says ("Check the reply against the Goal"). If this turn finishes a milestone, end the reply with the brief of the next one ("Check the next milestone before you report one done"). The Goal:'
 
 function marker_path() {
   echo "$MARKER_DIR/$(printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '_')"
