@@ -73,6 +73,8 @@ readonly SESSION_NOTICE='This worktree has a ./docs/task/ folder. Before other w
 
 readonly GOAL_HEADER='Goal of the task in this worktree, from docs/task/%s. Compare your reply with it silently; mention it only as the `tracking-task-progress` skill says ("Check the reply against the Goal"). If this turn finishes a milestone, end the reply with the brief of the next one ("Check the next milestone before you report one done"). The Goal:'
 
+# The mark file of one agent session. The session ID becomes a safe file name, so that
+# parallel sessions in the same worktree keep separate marks.
 function marker_path() {
   echo "$MARKER_DIR/$(printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '_')"
 }
@@ -95,6 +97,9 @@ function start() {
   mkdir -p "$MARKER_DIR" && printf '%s' "$words" > "$marker"
 }
 
+# Prints the end-of-turn request when any file or folder in docs/task/ is newer than the
+# mark of this session, that is, when this turn changed the task docs. Prints nothing
+# otherwise, so a turn that did not touch them ends normally.
 function check() {
   local marker root
   marker=$(marker_path "$1")
@@ -116,6 +121,10 @@ function check() {
   fi
 }
 
+# Runs lint-task-docs.sh and prints its output in two blocks: hard findings under a
+# "fix these" header, and size warnings under a header that asks for no fix. The word
+# count saved in the mark is passed as the baseline, so the size warning for
+# progress.md fires only when the file also grew in this turn.
 # Arguments: the task folder, the mark file.
 function lint_findings() {
   local baseline output hard size
@@ -143,6 +152,8 @@ function notice() {
   printf '%s\n' "$SESSION_NOTICE"
 }
 
+# Prints the "## Goal" section of the task with a header that tells the agent what to
+# do with it. Prints nothing when the folder or the section does not exist.
 function goal() {
   local root goal_file text
   root=$(worktree_root "$1")

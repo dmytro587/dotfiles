@@ -139,7 +139,7 @@ When my correction changes your answer, answer again in full, in the same mode. 
 ## Documentation
 
 - A `./docs` folder is temporary, development-time context only. DO NOT reference it from code, repository READMEs, PR descriptions, or any other durable place;
-- Task tracking in `./docs/task/` is opt-in per worktree. Never create `./docs/task/` on your own. When `./docs/task/` exists, load the `tracking-task-progress` skill at session start, before other work;
+- Task tracking in `./docs/task/` is opt-in per worktree. Never create `./docs/task/` on your own. When `./docs/task/` exists, load the `tracking-task-progress` skill at session start, before other work. Never commit or push `./docs/task/`, also in a commit or ship flow; when I ask to push it, refuse and say why (development notes; pushing them is not allowed by default). The rest of its life cycle is in the skill;
 - Keep documents self-contained. Do not refer to a "previous" file, draft, or checklist unless that artifact is named and available to the reader; state the actual distinction directly;
 - In artifacts for non-expert readers: expand acronyms at first use, and flag invented placeholder values in the artifact itself ("example.com (reserved documentation domain, replace before deploy)");
 

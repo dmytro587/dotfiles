@@ -11,8 +11,10 @@
 #              be shortened or split to pass.
 #   link       every relative Markdown link resolves, also its #anchor.
 #   label      a task number, an AC (acceptance criterion) ID, a D (decision) ID, a review
-#              finding ID or an issue number has its meaning in brackets next to it, for
+#              finding ID (W, P) or an issue number has its meaning in brackets next to it, for
 #              example "task 3 (Cilium switch)".
+#   step-number   "Next action 2" outside the Next action section of progress.md; the
+#              number changes when the list is renumbered, so name the step itself.
 #   status     a task file has no "Status:" paragraph; status lives in progress.md State.
 #   unpushed   no commit that is not pushed yet touches docs/task/, because it must never
 #              be pushed.
@@ -96,7 +98,10 @@ function extract_links() {
   done < <(list_markdown "$dir")
 }
 
-# Prints the GitHub anchors of the headings in a Markdown file, one per line.
+# Prints the GitHub anchors of the headings in a Markdown file, one per line. It follows
+# the GitHub rule: lower case, punctuation removed, spaces become "-", and a repeated
+# heading gets "-1", "-2". A link to "file.md#some-heading" is valid only if this list
+# has "some-heading".
 function list_anchors() {
   perl -CSD -ne '
     if (/^\s*```/) { $fence = !$fence; next }
@@ -111,6 +116,10 @@ function list_anchors() {
   ' "$1"
 }
 
+# Reports each relative link whose file does not exist, or whose #anchor names no heading
+# in that file. Files move often in a task folder, so stale links are the most common
+# finding. A link with only an anchor ("#section") points into its own file. Anchors are
+# checked only in Markdown files; a link to a folder or a raw file needs only to exist.
 function check_links() {
   local dir=$1 entry file line target path anchor resolved
   while IFS= read -r entry; do
@@ -145,24 +154,54 @@ function check_labels() {
   while IFS= read -r file; do
     perl -CSD -ne '
       BEGIN { $f = shift @ARGV }
+      if (/^\s*```/) { $fence = !$fence; next }
       my $heading = /^#{1,6}\s/;
       s/`[^`]*`//g;
       my $list = qr/\d+(?:(?:,\s*|\s+and\s+|\s+to\s+|\s+or\s+)\d+)*/;
       my @labels;
       push @labels, $1 while /\b([Tt]asks?\s+(?>$list))(?!\s*\()/g;
-      push @labels, $1 while /(?<![\w\/-])((?:AC|D|W)\d+)\b(?!\s+\()/g;
+      push @labels, $1 while /(?<![\w\/-])((?:AC|D|W|P)\d+)\b(?!\s+\()/g;
       push @labels, $1 while /(?<![\w&\/])(#\d{2,})\b(?!\s+\()/g;
       for my $l (@labels) {
         # Where a label is defined: a heading ("## W1. Title", "# Task 3: Title") or
         # the first cell of a table row ("| W1 | Blocker | ...").
         next if $heading && /\Q$l\E[:.]/;
         next if /^\|\s*\Q$l\E\s*\|/;
+        # The meaning before the label: "Normal pod (P1)", "AWS Config (P3)".
+        next if /\w\s+\(\Q$l\E\)/;
+        # A text diagram names a node after a colon: "├── P3: hostNetwork pod".
+        next if $fence && /\Q$l\E:\s+\S/;
         print "label: $f:$.: \"$l\" has no meaning in brackets after it\n";
       }
     ' "$file" "$dir/$file"
   done < <(list_markdown "$dir")
 }
 
+# Finds references to a Next action step by its number, for example "waits for Next
+# action 6" in State or in a task file. Next action is a numbered list in progress.md, and
+# its numbers change each time a step is done or added, so such a reference soon points
+# to the wrong step. The reference must name the step instead ("waits for the new sandbox
+# image on goodkey-dev").
+#
+# The Next action section of progress.md itself is skipped: its steps may refer to each
+# other by number, because they change together. The perl code tracks the current "## "
+# section of each file to know when it is inside that section.
+function check_step_numbers() {
+  local dir=$1 file
+  while IFS= read -r file; do
+    perl -CSD -ne '
+      BEGIN { $f = shift @ARGV }
+      $inside = ($1 eq "Next action") if /^## (.*?)\s*$/;
+      next if $f eq "progress.md" && $inside && !/^## /;
+      while (/\b(Next action\s+\d+)/g) {
+        print "step-number: $f:$.: \"$1\" changes when Next action is renumbered; name the step itself\n";
+      }
+    ' "$file" "$dir/$file"
+  done < <(list_markdown "$dir")
+}
+
+# Reports a "Status:" paragraph in a task file. Status lives only in the State section
+# of progress.md; a second copy in the task file goes out of date without anyone noticing.
 function check_status() {
   local dir=$1 file
   [ -d "$dir/tasks" ] || return 0
@@ -173,6 +212,10 @@ function check_status() {
   done < <(cd "$dir" && find tasks -name '*.md' | LC_ALL=C sort)
 }
 
+# Reports local commits that are not pushed yet and change docs/task/. The user may stage
+# the folder to watch the agent's edits, so a plain "git commit" can take it into the
+# branch; this catches that before a push. Without an upstream branch, "not pushed" means
+# not on any remote branch.
 function check_unpushed() {
   local dir=$1 root range commits
   root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || return 0
@@ -219,6 +262,7 @@ function main() {
   findings=$(
     check_links "$dir"
     check_labels "$dir"
+    check_step_numbers "$dir"
     check_status "$dir"
     check_unpushed "$dir"
   )

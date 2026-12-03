@@ -1,2 +1,3 @@
 - I am a visual person. Use a small diagram or sketch when it makes the main idea clearer; do not add one only to satisfy a format.
+- Draw diagrams as ASCII text in a ```text block or as Mermaid. Do not draw a Mermaid `flowchart LR` (or `graph LR`) with long edge labels (`-->|...|` text longer than a few words, or with `<br/>`): this terminal renders it wider than the screen and cuts off boxes, arrows and labels. For such a flow, use `flowchart TD` with short edge labels and put the details in prose, or use ASCII.
 - Use blockquotes only for text quoted from another source. A blockquote tells the reader that the text comes from somewhere else.
