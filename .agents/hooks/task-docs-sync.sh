@@ -58,7 +58,8 @@ readonly CLOSING='If everything already matches, end the turn with no edit.'
 read -r -d '' REVIEW_REQUEST <<'EOF'
 This is a PR review (docs/task/review/, see the `tracking-pr-reviews` skill). When a finding or a decision changed, also bring these in line in the same turn:
 - requested-changes-comments.md: rewrite or remove the comment of that finding. The file holds only text that is still to be posted.
-- github-state.md: the state of each requested change on the PR (open, fixed, withdrawn, or reversed in the discussion).
+- findings.md: the status table is the only place with a finding's status. Update its row (code status, last checked, post link with its GitHub marker, agree?, next), and remove any status mark outside the table.
+- github-state.md: PR-level facts only (review decision, CI, the reviews, comments that are not requests, the write log).
 EOF
 readonly REVIEW_REQUEST
 

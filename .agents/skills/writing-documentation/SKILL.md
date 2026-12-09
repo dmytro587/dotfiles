@@ -1,6 +1,6 @@
 ---
 name: writing-documentation
-description: Use when writing, updating, or reviewing README files or other Markdown documentation.
+description: Use when writing, updating, or reviewing README files or other Markdown documentation. Not for task notes in `./docs/task/`; the `tracking-task-progress` skill owns them.
 ---
 
 # Writing Documentation

@@ -1,6 +1,6 @@
 ---
 name: pr-description-maker
-description: Use when asked to write, update, or rewrite a pull request description, including a description file that several sessions or agents have edited and that reads like a work log.
+description: Use when writing, updating, or rewriting a pull request description, including a description file that several sessions or agents have edited and that reads like a work log, and when you change a description file on your own because the diff, its tests, or its review changed.
 ---
 # PR Description Creation Instructions
 
@@ -71,7 +71,7 @@ Treat the table below as a menu, not a form. Add a part only if you can name a q
 - A small PR can still need a large part. For example, a one-line fix that chose between two non-obvious options needs its reason.
 - Never invent a decision, alternative, limit, or plan to fill a part. If the PR has no real content for a part, leave it out.
 - Do not write how you reached the final change: where you first put it, what you tried before, or a scope that changed during the work. A reviewer cannot argue with it. "Values are in the shared file, not in each environment file" is history when the diff shows it and no reviewer would ask for the other way.
-- Put first what the reader needs to judge the PR. Put reference detail later, or in `<details>` blocks:
+- Put first what changes for the people the PR affects (users, operators, teammates who read alerts or call an API), then how it works. The reader judges the mechanism against its effect, so the effect comes first. Contrast: a PR that changes what an alert shows opens with the new alert, then the proxy behind its links; a refactor with no visible effect opens with the changed structure. Put reference detail later, or in `<details>` blocks:
   - The visible text must make sense with every block collapsed: the change and its short reason. Never hide a risk, a required migration, downtime, or a behavior change; these change the review decision.
   - Collapse optional depth: how it works, evidence and measurements, alternatives, sample output, long test notes. Keep an explanation of one or two sentences inline; a collapsed block for it only adds a click.
   - If every item needs the same generic collapsed explanation, the visible lines are too vague. Rewrite them first.
@@ -113,7 +113,7 @@ Include only the views that help explain this PR. A view with no real change in 
 
 - SQL table and endpoint contract changes, plus pseudocode for the business logic.
 - Key data structure or type changes.
-- A shallow file tree that shows changed responsibilities, not every touched file.
+- A shallow file tree that shows where a responsibility moved, not every touched file. Contrast: "validation moves from `routes/` to `services/`" is a structural view; a tree that lists each changed file with a note on what changed in it is a file-by-file changelog.
 - React component tree changes, including the important hooks, state, and package boundaries.
 - Call-tree, call-stack, control-flow, or data-flow changes.
 - Any other structure that this PR changes and that a reviewer must see.
@@ -126,6 +126,7 @@ Show the complete target shape instead when most of it is new, or when diff nota
 
 - Add a `## Testing` section only when it tells reviewers something that they cannot see from CI: how to verify the behavior, what the tests do not cover, or what they cover, in a details block. Omit it when the available evidence is only that CI passed, or routine syntax, formatting, or diff-hygiene checks.
 - A command by itself is not useful testing evidence. Include it only with the behavior it verifies and its result; do not turn incomplete local status into a PR-body checklist.
+- Keep verified results apart from assumptions, partial checks, and checks not run. Do not write an assumption as a verified result.
 - Each result in `## Testing` must come from a run on the current diff. A result copied from an existing description or an earlier session is not evidence: run it again, mark it as not rerun, or remove it.
 - Before you write that something was not run or not tested, check CI, read how the repo runs it, and run it if you can. Report the limit only if it remains. Name the exact environment and status, and do not assume them.
 - Include manual verification steps when the PR changes deployed infrastructure or UI-visible behavior.

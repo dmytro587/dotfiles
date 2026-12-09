@@ -79,6 +79,8 @@ This skill is the generic review coordinator. Specialist lenses (standards/spec 
 
 ## Output
 
+Each issue and suggestion names a specific replacement or next action. Do not stop at the criticism.
+
 ```markdown
 ## Code Review: [PR title or file]
 
@@ -94,9 +96,6 @@ This skill is the generic review coordinator. Specialist lenses (standards/spec 
 | # | File | Line | Suggestion | Category |
 |---|------|------|------------|----------|
 | 1 | [file] | [line] | [description] | Performance |
-
-### What Looks Good
-- [Positive observations]
 
 ### Verdict
 [Approve / Request Changes / Needs Discussion]
