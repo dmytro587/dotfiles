@@ -1,0 +1,1 @@
+Answer the message as asked, in the reply mode AGENTS.md gives it. Leave out the lead-in, the narration of how you found the answer, and any recap. Keep a fact only if it changes the answer or what I do with it.

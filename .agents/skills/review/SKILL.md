@@ -1,78 +1,59 @@
 ---
 name: review
-description: Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes — Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/PRD asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Reviews committed changes only by default; uncommitted work needs an explicit worktree mode.
+description: Use when asked to review a pull request, a diff, a branch, a commit range, or code files, for example "review this before I merge" or "is this code safe?". Not for task specs in ./docs/task/ (reviewing-task-specs), a standalone README or doc (writing-documentation), or whether review feedback on my own PR is addressed (pr-review-readiness).
+argument-hint: "<PR number or URL, commit range, branch, or file path>"
 ---
 
 # Review
 
-Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
+Review code changes, and for a pull request also the reason it exists. I read the verdict to decide what happens to the change, so every finding names what to change.
 
-- **Standards** — does the code conform to this repo's documented coding standards?
-- **Spec** — does the code faithfully implement the originating issue / PRD / spec?
+Reviews are read-only. Do not fix code, and do not write to GitHub without my approval (see "Pull requests" in AGENTS.md).
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
+## Choose the mode
 
-If `docs/agents/issue-tracker.md` is missing, ask the user where issues live; do not run any setup command during a read-only review.
+- **PR mode:** I ask about a pull request as a whole ("review PR #12", a PR URL, "review the PR" on a branch that has one). Review the issue, the PR, the code, and the threads.
+- **Code mode:** I ask about code (a diff, a commit range, a branch, files, "my changes", "the code of PR #12"). Review the code, its comments and its docs. Do not read the issue tracker or the threads unless I ask.
 
-## Process
+## Scope first
 
-### 1. Pin the fixed point
+State the scope before the review: the exact diff range, and whether staged, unstaged and untracked changes are included. Never guess it.
 
-Whatever the user said is the fixed point — a commit SHA, branch name, tag, `main`, `HEAD~5`, etc. Don't be opinionated; pass it through. If they didn't specify one, ask: "Review against what — a branch, a commit, or `main`?" Don't proceed until you have it.
+- A PR covers its committed diff against its own base branch, which is not always `main`: a stacked PR targets another feature branch. Read the base from `gh pr view <N> --json baseRefName,headRefOid`. Take the diff with `gh pr diff <N>`, or locally with `git fetch origin <base>`, then `git fetch origin pull/<N>/head` (the second fetch sets `FETCH_HEAD` to the PR head), then `git diff origin/<base>...FETCH_HEAD`, so that the comparison is against the merge-base. Read surrounding files at the PR head (`git show FETCH_HEAD:<path>`), not from the local checkout. Say so when local uncommitted work exists and is excluded.
+- Against a fixed point (a commit, branch, tag, or `main`), use `git diff <fixed-point>...HEAD`, so that the comparison is against the merge-base, and list the commits with `git log <fixed-point>..HEAD --oneline`.
+- For work in progress, review `git diff` and `git diff --staged`, and ask whether untracked files belong.
+- When the target is ambiguous ("review my changes" in a worktree with several kinds of changes), ask which parts.
 
-Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`. This reviews committed changes only. If the user asked to review work-in-progress (uncommitted) changes, use worktree mode instead: review `git diff` (unstaged), `git diff --staged` (staged), and ask whether untracked files belong. State explicitly which mode is in effect and what it excludes.
+## Sources
 
-### 2. Identify the spec source
+- **Spec**, in this order: a path I give; `./docs/task/spec.md` and `decisions.md` when `./docs/task/` exists; the issue linked from the PR or from commit messages (`#123`, `Closes #45`); a PRD or spec under `docs/` that matches the branch. If sources conflict, ask which one is authoritative. If there is none, say so, and the spec step reports "no spec".
+- **Standards:** the repo's own documents: `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `CONTEXT.md` files, `docs/adr/`, style guides. Note linter and formatter configs, but do not check again what tooling checks. My personal rules in `~/.agents/AGENTS.md` are not a standard for other people's code; apply them only to code written for me.
 
-Look for the originating spec, in this order:
+## PR mode
 
-1. A path the user passed as an argument (authoritative when given).
-2. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.) — fetch via the workflow in `docs/agents/issue-tracker.md`.
-3. A PRD/spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
-4. If nothing is found or candidates conflict, ask the user which spec is authoritative. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
+Read the PR body, the linked issue, the diff, CI, and the threads and review bodies (`~/.agents/skills/pr-review-readiness/scripts/fetch-pr-feedback.sh --pr <N>` reads all of them). Then review in this order. A failed step limits the steps after it, because effort on code that should not exist is wasted.
 
-### 3. Identify the standards sources
+1. **The issue.** Is the problem real (a report, a reproduction, a metric, a user need), not already solved in the codebase or by configuration, in the right layer, and worth the cost of the change? A clear bug with a reproduction passes in one line. When the issue fails, that is the verdict: give the concrete reason and the cheaper path, and in step 4 report only defects that every redesign would keep.
+2. **The PR against the issue and spec.** Requirements that are missing or partial, behavior nobody asked for, and requirements that look implemented but are wrong. Quote the spec line for each.
+3. **The approach.** Does the design fit the problem and the architecture (ADRs, existing patterns)? Is there a simpler way, such as an existing helper or a smaller change?
+4. **The code:** [code.md](code.md).
+5. **Comments and docs in the diff:** check comments with `code-comments` and Markdown with `writing-documentation`, and check that both still match the code.
+6. **Threads and requested changes.** Map each thread and review request, resolved or not, to the current code with the "Map Feedback to Code" steps and the States of `pr-review-readiness`. A thread that is resolved but not fixed is a finding.
 
-Anything in the repo that documents how code should be written. Common locations:
+When `./docs/task/` exists, save the review by `tracking-pr-reviews` (workspace, status table, refresh). Otherwise answer in chat only, and say that nothing was saved.
 
-- `CLAUDE.md`, `AGENTS.md`
-- `CONTRIBUTING.md`
-- `CONTEXT.md`, `CONTEXT-MAP.md`, per-context `CONTEXT.md` files
-- `docs/adr/` (architectural decisions are standards)
-- `.editorconfig`, `eslint.config.*`, `biome.json`, `prettier.config.*`, `tsconfig.json` (machine-enforced standards — note them but don't re-check what tooling already checks)
-- Any `STYLE.md`, `STANDARDS.md`, `STYLEGUIDE.md`, or similar at the repo root or under `docs/`
+## Code mode
 
-Collect the list of files. The **Standards** sub-agent will read them.
+Run steps 4 and 5. When a spec exists, also run step 2 against the diff. Answer in chat.
 
-### 4. Spawn both sub-agents in parallel
+## PostgreSQL
 
-Send a single message with two `Agent` tool calls. Use the `general-purpose` subagent for both.
+When the diff changes PostgreSQL queries, schema, or migrations, also apply `postgresql-code-review`.
 
-**Standards sub-agent prompt** — include:
+## Output
 
-- The full diff command and commit list.
-- The list of standards-source files you found in step 3.
-- The brief: "Read the standards docs. Then read the diff. Report — per file/hunk where relevant — every place the diff violates a documented standard. Cite the standard (file + the rule). Distinguish hard violations from judgement calls. Skip anything tooling enforces. Under 400 words."
+Give the verdict first: **Approve**, **Request changes**, **Needs discussion**, or in PR mode **Close** (the issue does not need this PR). Follow it with one line for each step you ran: its result, or why you skipped it, so that a pass in one step does not hide a failure in another.
 
-**Spec sub-agent prompt** — include:
+Then the findings, most harmful first. Each finding gives the location, what goes wrong and when, and the specific change that fixes it. Leave out cosmetic notes (naming, formatting) when the review has larger findings, because they bury the findings that matter. A review with no findings says so.
 
-- The diff command and commit list.
-- The path or fetched contents of the spec.
-- The brief: "Read the spec. Then read the diff. Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
-
-If the spec is missing, skip the Spec sub-agent and note this in the final report.
-
-### 5. Aggregate
-
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings — the two axes are deliberately separate so the user can see them independently.
-
-End with a one-line summary: total findings per axis, and the worst single issue (if any) flagged.
-
-## Why two axes
-
-A change can pass one axis and fail the other:
-
-- Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
-- Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
-
-Reporting them separately stops one axis from masking the other.
+A saved report file follows `writing-review-findings`.

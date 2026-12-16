@@ -71,6 +71,14 @@
             "command": "bash \"$HOME/.agents/hooks/task-docs-sync.sh\" claude-prompt"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"$HOME/.agents/hooks/reply-reminder.md\""
+          }
+        ]
       }
     ],
     "Stop": [

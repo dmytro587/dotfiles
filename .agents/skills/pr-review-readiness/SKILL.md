@@ -6,7 +6,7 @@ argument-hint: "<PR number or URL, or nothing for current branch>"
 
 # PR Review Readiness
 
-Audit whether review feedback is actually addressed in the current PR state. This is the **author-side** gate before re-requesting review or claiming the PR is merge-ready. It is not a code-quality review (use `code-review` for that), and it is not the reviewer's record of findings (use `tracking-pr-reviews` for that).
+Audit whether review feedback is actually addressed in the current PR state. This is the **author-side** gate before re-requesting review or claiming the PR is merge-ready. It is not a code-quality review (use `review` for that), and it is not the reviewer's record of findings (use `tracking-pr-reviews` for that).
 
 **Core principle:** Every piece of feedback gets an evidence-backed disposition. "I think we fixed it" is not ready.
 
@@ -17,7 +17,7 @@ Audit whether review feedback is actually addressed in the current PR state. Thi
 - After a batch of fix commits, to check that nothing was dropped
 - When the PR still shows **Changes requested** or open review threads
 
-**When NOT to use:** First review of a new PR with no feedback yet. Use `code-review` or `requesting-code-review` instead.
+**When NOT to use:** First review of a new PR with no feedback yet. Use `review` or `requesting-code-review` instead.
 
 ## Scope First
 
@@ -162,7 +162,7 @@ A **resolved** thread on an **open** or **partially fixed** row is the highest p
 
 - After fixing **open** rows, run `verification-before-completion` on claims, then re-run this skill.
 - When a fix changed behavior that the PR body states, the body is stale: use `pr-description-maker`.
-- For first-pass quality review of the diff, use `code-review`.
+- For first-pass quality review of the diff, use `review`.
 
 ## Red Flags
 

@@ -95,15 +95,6 @@
       "installedAt": "2026-04-26T19:12:04.225Z",
       "updatedAt": "2026-04-26T19:12:04.225Z"
     },
-    "code-review": {
-      "source": "anthropics/knowledge-work-plugins",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/anthropics/knowledge-work-plugins.git",
-      "skillPath": "engineering/skills/code-review/SKILL.md",
-      "skillFolderHash": "434f3ffc700ca7a6fe937bc72d11ddc180fc81c0",
-      "installedAt": "2026-04-26T19:17:36.002Z",
-      "updatedAt": "2026-04-26T19:17:36.002Z"
-    },
     "verification-before-completion": {
       "source": "obra/superpowers",
       "sourceType": "github",
@@ -253,15 +244,6 @@
       "skillPath": "skills/engineering/zoom-out/SKILL.md",
       "skillFolderHash": "6ecebabdea814d12888f56a611da7bf182b5fb26",
       "pluginName": "mattpocock-skills",
-      "installedAt": "2026-05-29T13:55:00.586Z",
-      "updatedAt": "2026-05-29T13:55:00.586Z"
-    },
-    "review": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "skillPath": "skills/in-progress/review/SKILL.md",
-      "skillFolderHash": "756c8dd5c0f097682b45ff10d64ca23087b19159",
       "installedAt": "2026-05-29T13:55:00.586Z",
       "updatedAt": "2026-05-29T13:55:00.586Z"
     },

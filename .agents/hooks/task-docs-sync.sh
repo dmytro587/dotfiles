@@ -47,6 +47,7 @@ Files in docs/task/ changed in this turn. Before you end the turn, follow the `t
 - Replace a record that changed. Do not add a second record next to it.
 - Parts that show the current state (for example Next action, open questions and risks, Dependencies, blocker lists, dependency diagrams) hold only what is still true. Remove an item that is no longer true, after its outcome is in its home (a State line, a decision, the backlog, or a context file). A risk that still applies stays.
 - Records stay: State lines of finished steps and their results, checklist items, decisions that still hold, and context file content. Change their status; do not delete them.
+- In PR_DESCRIPTION.md, this sync ticks checklist boxes. Make any other change to it with the `pr-description-maker` skill, which checks the whole text after each edit.
 - If a step became done in this turn, check the next milestone as the skill says ("Check the next milestone before you report one done"). If your reply did not brief it, give the brief now.
 - If you are not sure that an item is resolved, keep it and say so to the user.
 EOF
@@ -57,8 +58,8 @@ readonly CLOSING='If everything already matches, end the turn with no edit.'
 # Added only for a PR review workspace, so other tasks do not get it.
 read -r -d '' REVIEW_REQUEST <<'EOF'
 This is a PR review (docs/task/review/, see the `tracking-pr-reviews` skill). When a finding or a decision changed, also bring these in line in the same turn:
-- requested-changes-comments.md: rewrite or remove the comment of that finding. The file holds only text that is still to be posted.
-- findings.md: the status table is the only place with a finding's status. Update its row (code status, last checked, post link with its GitHub marker, agree?, next), and remove any status mark outside the table.
+- requested-changes-comments.md (or requested-changes.md): draft every open finding of ours that is not on GitHub yet, nits included; rewrite or remove the comment of a finding that changed.
+- findings.md: the status table is the only place with a finding's status. Update its row and its group (You decide, Author must fix, Closed), and the section "What blocks approval"; remove any other status mark.
 - github-state.md: PR-level facts only (review decision, CI, the reviews, comments that are not requests, the write log).
 EOF
 readonly REVIEW_REQUEST
