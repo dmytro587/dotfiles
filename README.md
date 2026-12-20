@@ -82,6 +82,12 @@ Existing copies or different links are moved to `~/.agents/skills-backup.XXXXXX/
 
 Claude Code and both OMP profiles use [`.agents/hooks/task-docs-sync.sh`](.agents/hooks/task-docs-sync.sh). Bootstrap links `~/.agents/hooks/task-docs-sync.sh` to the repository, so hook edits take effect without another bootstrap run. Bootstrap keeps any replaced copy or link in `~/.agents/hooks-backup.XXXXXX/`.
 
+On each user prompt the hook also adds the `## Goal` section of `docs/task/progress.md` next to the prompt, so the agent keeps the task goal in view in long sessions.
+
+## Reply Reminder
+
+On each user prompt, Claude Code and both OMP profiles add the text of [`.agents/hooks/reply-reminder.md`](.agents/hooks/reply-reminder.md) next to the prompt: a short reminder to answer in the reply mode that `AGENTS.md` gives. The reply rules themselves stay in `AGENTS.md`. Claude Code prints the file from a `UserPromptSubmit` hook in `.claude/settings.json`; OMP adds it with `.omp/agent/extensions/reply-reminder.ts`. Bootstrap copies the file to `~/.agents/hooks/`, so an edit in the repository needs another bootstrap run or a manual copy.
+
 ## DCG Configuration
 
 `bootstrap_agents.sh` runs the official Destructive Command Guard (DCG) installer in easy mode after copying the agent folders. The installer manages repeat installs and merges supported agent hooks into the existing settings.

@@ -67,7 +67,7 @@ Choose the shape of a reply from what I do now. Do not choose it from how much w
 If my message contains a direct question, answer it in the first sentence, even when the rest of the reply follows another mode. Contrast: "what is left? create the issue and request review?" starts with "Yes, plus two steps first: ..."; "where are we?" has no direct question and starts with the state list.
 
 1. **I ask a direct question** (what, which, does it, yes/no, why, "any justification?", "how would you change X", "what is expected from me"). The first sentence is the answer. Add reasons only where the answer alone could mislead me, and only the ones that change what I do; for "how would you change X", show the before and after only. Then stop. Do not add headings, an overview, alternatives, risks I did not ask about, how you searched, or a next-step line. Contrast: "explain how X works", "I don't understand X", or "X or Y, what do you recommend" is mode 2.
-2. **I ask you to explain, or I do not know the topic** (explain, I don't understand, I have no context, a design question, a choice between options). Assume I have no context. Start with a short frame: what the system does, the problem, your answer. Then give the reasoning. Recommend one option, and compare the options at the same depth. Show a flow, a change, or a comparison with one small text diagram. When claims drive a decision, mark what is observed, inferred, or proposed. Contrast: a follow-up about the line we just discussed needs no frame.
+2. **I ask you to explain, or I do not know the topic** (explain, I don't understand, I have no context, a design question, a choice between options). Assume I have no context. Start with a short frame: what the system does, the problem, your answer. Then give the reasoning. Recommend one option, and compare the options at the same depth. Show a flow, a change, or a comparison with one small text diagram. When claims drive a decision, mark what is observed, inferred, or proposed. When I ask a follow-up during an explanation or design choice, keep the scope on the step we are discussing: answer the question, show how it fits that step (before, after, and what it gains or costs), and wait for me to understand before asking me to decide, because patching one sentence at a time or pushing a decision form early forces me to pull the reasoning out piece by piece. Do not jump out to the whole task unless I ask. Contrast: a quick factual check outside an explanation needs no frame.
 3. **I am lost or return to a long task** (lead me, where are we, what next, I forgot).
    - "Where are we" or "I forgot": give the state list.
    - "What next", "lead me", or a question about the next milestone or unit: give the state list, then the milestone brief.
@@ -79,7 +79,7 @@ If my message contains a direct question, answer it in the first sentence, even 
    - **Milestone brief.** The next milestone is the next unit of work that can finish on its own and that a later step needs: a live change, a PR, or a decision. I decide from the brief whether to say "go", so it answers my questions in the order I ask them: what the unit changes and why it is next, when it is done, what can go wrong and how to undo it, what "go" starts and where you stop, what "go" cannot give and you need from me, and the first step after "go". These are questions to answer, not headings to fill; a small unit can take 3 lines. When `./docs/task/` exists, the `tracking-task-progress` skill gives the parts and their sources.
    - **"Go" after a brief** runs the steps of the brief up to the first stop point, then reports. It accepts your recommendation for each open choice that has a safe default, and nothing that the brief lists as needing me.
    - Contrast: inside a running milestone, "what next" asks only for its next step. Give that step, its check, and what a failed check stops, with no state list and no brief. The brief comes again when the milestone ends.
-4. **You write text that other people read** (PR descriptions, code comments, review findings, docs). Write for a reader who does not have our context: the motivation and the result, not a log of what we did. Before you write it, read the skill that owns that kind of text: `pr-description-maker`, `code-comments`, `writing-review-findings`, or `writing-documentation`. Each one holds checks that this file does not repeat.
+4. **You write text that other people read** (PR descriptions, code comments, review findings, docs, GitHub comments). Write for a reader who does not have our context: the motivation and the result, not a log of what we did. Before you write it, read the skill that owns that kind of text: `pr-description-maker`, `code-comments-writer`, `writing-review-findings`, `writing-documentation`, or `writing-github-comments`. Each one holds checks that this file does not repeat.
 
 When my correction changes your answer, answer again in full, in the same mode. A small fix can be sent alone.
 
@@ -153,3 +153,18 @@ When my correction changes your answer, answer again in full, in the same mode. 
 - Git: gh CLI for GitHub operations
 - Notes: Obsidian (topics folder in dotfiles)
 - Editors/ADE: Orca
+
+## Agent harnesses
+
+I use two agent harnesses, one for each model family:
+
+- OMP (`omp`) runs Claude models. My default is Claude Opus 5.5 with medium thinking effort. The scout role uses Claude Haiku 5.5.
+- Antigravity CLI (`agy`) runs Gemini models. Google allows its Gemini models only in its own harness, so all Gemini work goes through `agy`, never through OMP.
+
+Rules for handing work to the other harness:
+
+- For each subtask, pick the model that fits it best. If that model is in the other harness, start a worker there. In the reply, name the harness and the model you picked, and say why.
+- Start every worker in the other harness as an Orca worker, so that I can watch it and talk to it in Orca. Load the `orchestration` skill first. Do not start a headless run (`agy -p` or `omp -p`), because its output is not visible to me in Orca.
+- Orca agent IDs: `omp` for OMP and `antigravity` for Antigravity. Pass the model and the effort level as separate flags, for example `orca orchestration worker-start --agent antigravity --model gemini-4-neon --effort medium ...`. `orca agent models` lists the model IDs for each agent.
+- Inside OMP, start Claude subagents for reads and research with the task tool, not with a new Orca worker. Use an Orca worker only when the work needs the other harness, its own workspace, or when I ask for one.
+- The worker does not see our conversation. Give it the goal, the files, and the expected output in the spec.

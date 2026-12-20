@@ -177,16 +177,6 @@
       "installedAt": "2026-05-29T13:55:00.582Z",
       "updatedAt": "2026-05-29T13:55:00.582Z"
     },
-    "grill-with-docs": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
-      "skillFolderHash": "2c3a4e48571bfe42203ed7b49cae85f31ef4b6f2",
-      "pluginName": "mattpocock-skills",
-      "installedAt": "2026-05-29T13:55:00.582Z",
-      "updatedAt": "2026-05-29T13:55:00.582Z"
-    },
     "prototype": {
       "source": "mattpocock/skills",
       "sourceType": "github",
@@ -336,16 +326,6 @@
       "skillFolderHash": "1e814d168a215762391895aee58f4de06c8e3b7f",
       "installedAt": "2026-05-29T13:55:00.589Z",
       "updatedAt": "2026-05-29T13:55:00.589Z"
-    },
-    "handoff": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "skillPath": "skills/productivity/handoff/SKILL.md",
-      "skillFolderHash": "7bbb60d64c911617cee7f71b2ba9e24364faa14e",
-      "pluginName": "mattpocock-skills",
-      "installedAt": "2026-05-29T13:55:00.590Z",
-      "updatedAt": "2026-05-29T14:02:25.732Z"
     },
     "write-a-skill": {
       "source": "mattpocock/skills",

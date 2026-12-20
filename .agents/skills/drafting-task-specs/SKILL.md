@@ -14,7 +14,7 @@ Establish the intended outcome, binding constraints, scope, and what would count
 ## Resolve only what changes the draft
 
 - **A fact is missing:** inspect the narrowest authorized source that can settle it. Use the relevant domain skill. Distinguish observation from inference; do not turn an accessible fact into a question for the user.
-- **A choice belongs to the user:** use `grill-me` to ask the one question whose answer changes the design. Give your recommendation and its tradeoff. Use `grill-with-docs` instead if the choice turns on project terminology or a documented decision. Wait for the answer; do not record a proposal as confirmed.
+- **A choice belongs to the user:** use `grill-me` to ask the one question whose answer changes the design. Give your recommendation and its tradeoff. Wait for the answer; do not record a proposal as confirmed.
 - **The framing no longer holds:** use `zooming-out` if decisions keep reopening or the proposed method has displaced the goal. Resume at the decision that changed, not at the start of the workflow.
 - **Nothing material is missing:** draft now. If evidence is inaccessible, separate what can be specified from what remains blocked; name what would unblock it.
 

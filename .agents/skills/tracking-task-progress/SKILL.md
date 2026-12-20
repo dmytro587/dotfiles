@@ -32,6 +32,10 @@ docs/task/
 - A size warning is a question, not a failure: move what is no longer current state to the file that owns it, and never shorten or split a record to make the warning go away.
 - Labels follow the label rule of AGENTS.md, in files too. Task file IDs: AC (acceptance criterion), D (decision), and review finding IDs, for example "AC2 (unapproved pods are rejected)", "D7 (no trust list)".
 
+## Text that goes to GitHub
+
+A draft in `./docs/task/` that will be posted on GitHub (an issue comment, a reply, a review text): **REQUIRED SUB-SKILL:** use `writing-github-comments` before you write or update it, and check the whole draft against it after each edit. Decision IDs, finding numbers and links to `./docs/task/` stay in the task files, not in the draft.
+
 ## Entry point and handoffs
 
 Task files describe state; they do not authorize work. Apply these rules to the task the user asks about now, not to unrelated pending items.

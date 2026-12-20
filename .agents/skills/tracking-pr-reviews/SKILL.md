@@ -52,7 +52,7 @@ Each fact has one home. Findings live in `findings.md`, open ones included. `pro
 
 ## Findings
 
-- Give each finding a stable ID (`F1`, `F2`). Headings may change; IDs do not.
+- Give each finding a stable ID (`F1`, `F2`) in the workspace files. Headings may change; IDs do not. The text for GitHub names the problem, not the ID, because the PR author never sees our workspace.
 - With several related PRs, give each finding a status per PR. A fix in one PR is not a fix in another.
 - Status is one of: open, partially fixed, fixed, won't fix (a real problem that we accept), not a problem (the finding was wrong), moved (to another issue or PR). Keep a closed finding with its reason, so that a later round does not raise it again. A fix that you could not check stays open, and the reason goes in the evidence column.
 - Only a person closes a finding without a fix: the user, or the reviewer who raised it, by naming the finding or by allowing the outcome in the request ("A follow-up issue is fine"). Record who, when, and why. A general approval names no finding, so it closes nothing. Contrast: the user's review says "Other LGTM", so the older open findings stay open; the user says "skip N14", so N14 closes.
@@ -105,7 +105,7 @@ Below it: the review decision, CI, the reviews with what each holds, comments th
 
 ## Review comments file
 
-`requested-changes-comments.md` mirrors the text that goes to GitHub. The PR author reads it there, without our workspace:
+`requested-changes-comments.md` mirrors the text that goes to GitHub. The PR author reads it there, without our workspace. **REQUIRED SUB-SKILL:** use `writing-github-comments` for how each text reads (no social language, update in place, numbers with their inputs, no local bookkeeping, a check of the whole text after each edit). The rules below set what to draft and its format:
 
 - Write only what the author needs to act: the location, the problem, and the request. Keep the evidence, research, rejected options, and history in `findings.md`. Contrast: a link to the code line at the pinned head belongs in the comment; a link to an outside library or a version check does not;
 - Draft every open finding of ours that is not on GitHub yet, nits included, in the turn you find it. A nit is also a change that the user may want, and the user chooses what to skip. Do not draft another reviewer's finding that is already on GitHub, unless the user wants a reply;
@@ -113,10 +113,9 @@ Below it: the review decision, CI, the reviews with what each holds, comments th
   - remove or rewrite its text here;
   - record the outcome in the status table of `findings.md` (status, reason, and the post link with its marker);
 - Give each item its target: a new review comment, a reply in an existing thread (link it), or a new issue;
-- For each comment: a severity label, a location link, the problem in 1 to 3 sentences with a concrete case, then the request. Add one visual (GitHub renders Mermaid) only when it replaces reading;
+- For each comment: a severity label, a location link, the problem in 1 to 3 sentences with a concrete case, then the change that must be made, as a direct request (see `writing-github-comments`). Add one visual (GitHub renders Mermaid) only when it replaces reading;
 - In plain text (a review body or a PR comment), give each request its checkbox as "Mark requests as done on GitHub" says. An inline comment needs no checkbox, because its thread has a Resolve button;
-- Write so that the text stays true: mark a temporary state as temporary ("today ..."), mark example numbers and configurable defaults, and link commits instead of bare SHAs;
-- Do not put local bookkeeping in the file: no decision log, no "confirmed by the user", no links to `./docs`. One header line says which head the text is for;
+- One header line says which head the text is for;
 - When a review has nothing to post (for example an approval), do not create the file.
 
 ## GitHub writes need approval

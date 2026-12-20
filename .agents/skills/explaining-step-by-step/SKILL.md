@@ -46,20 +46,15 @@ The user learns an unfamiliar topic in small pieces. **One step per reply. Stop 
 
 ## Pacing check
 
-After each step, ask with the user-question tool (AskUserQuestion or its equivalent):
+End each explanation or follow-up in plain text with one line: "Tell me when to go on, or ask a question." Then end the turn.
 
-- Question: "Is Step N (<one-line recap>) clear enough to go on?"
-- Options: "Clear, go to Step N+1" (name what comes next), and "I have a question" (free text through "Other").
-
-If no such tool exists, end with one line: "Tell me when to go on, or ask a question." Then end the turn.
-
-The pacing check is not a request for facts. If you need facts from the user, ask for them in a separate question, after the understanding check.
+Never bundle a decision (approve, reject, pick an option) or "go to the next step" into the same turn as an explanation or follow-up answer. Use the user-question tool only after the user says the step is clear and a decision or fact is still needed.
 
 ## When the user asks a question
 
-- Answer only that question, at the same level. Stay on the current step.
+- Stay on the current step. Answer the question in full and reconnect it to what this step changes (before, after, and what it gains or costs), so the user sees how it fits the decision in front of them. Do not jump out to the whole task unless the user asks to zoom out.
 - If the question shows that an earlier step was unclear, correct that step plainly. Do not defend the earlier wording.
-- Check again before you go on. The route can change: add, split or drop steps, and show the updated route.
+- End with the plain-text pacing line. Do not ask for a decision or advance until the user says the current step is clear.
 
 ## After the last step
 

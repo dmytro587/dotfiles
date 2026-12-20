@@ -72,7 +72,7 @@ function sync_agent_folders() {
     if [ "$agent_dir" = .omp ] || [ "$agent_dir" = .orca ]; then
       rsync -a --exclude=_bootstrap "./$agent_dir/" "$HOME/$agent_dir/" || return 1
     elif [ "$agent_dir" = .agents ]; then
-      rsync -a --exclude=AGENTS.md --exclude=skills --exclude=/hooks/task-docs-sync.sh \
+      rsync -a --exclude=AGENTS.md --exclude=known-terms.md --exclude=skills --exclude=/hooks/task-docs-sync.sh \
         "./$agent_dir/" "$HOME/$agent_dir/" || return 1
     elif [ "$agent_dir" = .claude ]; then
       # settings.json holds machine state after first use, so it is never overwritten
@@ -147,6 +147,8 @@ function link_shared_skills() {
 # agent folders that already exist.
 function link_agents_instructions() {
   ln -sfn "$(pwd)/.agents/AGENTS.md" "$HOME/.agents/AGENTS.md"
+  # Agents add terms at runtime, so the file must be a link to keep the repository copy current
+  ln -sfn "$(pwd)/.agents/known-terms.md" "$HOME/.agents/known-terms.md"
 
   for agent_dir in "$HOME/.omp" "$HOME/.factory"; do
     if [ -d "$agent_dir" ]; then

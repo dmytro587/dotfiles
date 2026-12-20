@@ -1,3 +1,4 @@
 .pi-subagents
 /topics/
 node_modules/
+.agents/known-terms.md

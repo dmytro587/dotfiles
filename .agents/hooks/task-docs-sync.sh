@@ -192,9 +192,32 @@ function claude_prompt() {
   dir=$(jq -r '.cwd // empty' <<< "$input")
   readonly session dir
   [ -n "$session" ] && start "$session" "$dir"
+  [ -n "$session" ] && rm -f "$(marker_path "$session").reminded"
   # Claude Code adds the stdout of a UserPromptSubmit hook to the context.
   [ -n "$dir" ] && goal "$dir"
   return 0
+}
+
+# After a tool call, hands the request to Claude as passive context once per prompt, so
+# the files are synced before the final answer and the Stop hook has nothing to block.
+# The ".reminded" file next to the mark records that; the next prompt removes it.
+function claude_post_tool() {
+  local input session dir reminded request
+  input=$(cat)
+  readonly input
+  session=$(jq -r '.session_id // empty' <<< "$input")
+  dir=$(jq -r '.cwd // empty' <<< "$input")
+  readonly session dir
+  [ -n "$session" ] && [ -n "$dir" ] || return 0
+  reminded="$(marker_path "$session").reminded"
+  readonly reminded
+  [ -f "$reminded" ] && return 0
+  request=$(check "$session" "$dir")
+  readonly request
+  [ -n "$request" ] || return 0
+  : > "$reminded"
+  jq -n --arg context "$request" \
+    '{hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: $context}}'
 }
 
 function claude_stop() {
@@ -205,6 +228,8 @@ function claude_stop() {
   dir=$(jq -r '.cwd // empty' <<< "$input")
   readonly session dir
   [ -n "$session" ] && [ -n "$dir" ] || return 0
+  # The request already reached Claude inside the turn.
+  [ -f "$(marker_path "$session").reminded" ] && return 0
   # The request blocks the stop only once, so the turn that follows it can end. That
   # turn made the files match, so the mark moves here. Without this, a later turn that
   # starts with no user prompt (a background task notice, a scheduled wake-up) gets the
@@ -235,9 +260,10 @@ case "${1:-}" in
   goal) goal "$2" ;;
   claude-prompt) claude_prompt ;;
   claude-stop) claude_stop ;;
+  claude-post-tool) claude_post_tool ;;
   claude-session-start) claude_session_start ;;
   *)
-    echo "Usage: $0 start <session> | check <session> <dir> | notice <dir> | goal <dir> | claude-prompt | claude-stop | claude-session-start" >&2
+    echo "Usage: $0 start <session> | check <session> <dir> | notice <dir> | goal <dir> | claude-prompt | claude-post-tool | claude-stop | claude-session-start" >&2
     exit 2
     ;;
 esac

@@ -33,7 +33,7 @@ set -uo pipefail
 readonly PROGRESS_WARN_WORDS=3000
 readonly RECORD_WARN_WORDS=150
 
-readonly SIZE_GUIDANCE="size-warning: no fix is required. If a record is no longer current state (history of finished steps, evidence, side work, closed items), move it to the file that owns it and link it. Do not shorten a conclusion, a reason, a risk or an open item, and do not split a record, to make the file smaller. If nothing can move, say so in one line in your reply."
+readonly SIZE_GUIDANCE="size-warning: no fix is required. If a record is no longer current state (history of finished steps, evidence, side work, closed items), move it to the file that owns it and link it. Do not shorten a conclusion, a reason, a risk or an open item, and do not split a record, to make the file smaller. If nothing can move, leave the file as it is; the reply needs no line about it."
 
 function usage() {
   cat >&2 <<'EOF'
@@ -116,7 +116,7 @@ function list_anchors() {
   ' "$1"
 }
 
-# Reports each relative link whose file does not exist, or whose #anchor names no heading
+# Reports each link whose file does not exist, or whose #anchor names no heading
 # in that file. Files move often in a task folder, so stale links are the most common
 # finding. A link with only an anchor ("#section") points into its own file. Anchors are
 # checked only in Markdown files; a link to a folder or a raw file needs only to exist.
@@ -132,6 +132,8 @@ function check_links() {
     [[ "$target" == *"#"* ]] && anchor=${target#*#}
     if [ -z "$path" ]; then
       resolved="$dir/$file"
+    elif [[ "$path" == /* ]]; then
+      resolved="$path"
     else
       resolved="$(dirname "$dir/$file")/$path"
     fi

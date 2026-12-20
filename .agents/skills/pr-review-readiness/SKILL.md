@@ -138,7 +138,7 @@ Include this section **only** when a row is **open**, **partially fixed**, or **
 - **What was asked:** …
 - **Current state in diff:** … (cite file/lines or "absent")
 - **Recommended move:** [implement X | split to follow-up issue | reply with rationale and ask for acceptance]
-- **Draft reply (optional):** 2–4 sentences the author could post on the thread
+- **Draft reply (optional):** the reply the author could post on the thread, written with `writing-github-comments`
 ````
 
 The Action column and the draft replies are advice. Do not post a reply, resolve or reopen a thread, or re-request review unless the user asks for it or approves it in this conversation.

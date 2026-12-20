@@ -1,6 +1,6 @@
 ---
 name: review
-description: Use when asked to review a pull request, a diff, a branch, a commit range, or code files, for example "review this before I merge" or "is this code safe?". Not for task specs in ./docs/task/ (reviewing-task-specs), a standalone README or doc (writing-documentation), or whether review feedback on my own PR is addressed (pr-review-readiness).
+description: Use when asked to review a pull request, a diff, a branch, a commit range, or code files, or only their code quality, for example "review this before I merge", "is this code safe?" or "check the code quality of my changes". Not for task specs in ./docs/task/ (reviewing-task-specs), a standalone README or doc (writing-documentation), or whether review feedback on my own PR is addressed (pr-review-readiness).
 argument-hint: "<PR number or URL, commit range, branch, or file path>"
 ---
 
@@ -14,6 +14,7 @@ Reviews are read-only. Do not fix code, and do not write to GitHub without my ap
 
 - **PR mode:** I ask about a pull request as a whole ("review PR #12", a PR URL, "review the PR" on a branch that has one). Review the issue, the PR, the code, and the threads.
 - **Code mode:** I ask about code (a diff, a commit range, a branch, files, "my changes", "the code of PR #12"). Review the code, its comments and its docs. Do not read the issue tracker or the threads unless I ask.
+- **Quality mode:** I ask only about code quality ("check the code quality", "quality review of PR #12"). Review how the code is written, not what it does: whether it does the right thing is outside this mode.
 
 ## Scope first
 
@@ -31,20 +32,28 @@ State the scope before the review: the exact diff range, and whether staged, uns
 
 ## PR mode
 
-Read the PR body, the linked issue, the diff, CI, and the threads and review bodies (`~/.agents/skills/pr-review-readiness/scripts/fetch-pr-feedback.sh --pr <N>` reads all of them). Then review in this order. A failed step limits the steps after it, because effort on code that should not exist is wasted.
+First start a subagent that reads the PR body, the linked issue and the code at the base commit, but not the diff. A reviewer who has read the author's code argues for it. The subagent answers:
 
-1. **The issue.** Is the problem real (a report, a reproduction, a metric, a user need), not already solved in the codebase or by configuration, in the right layer, and worth the cost of the change? A clear bug with a reproduction passes in one line. When the issue fails, that is the verdict: give the concrete reason and the cheaper path, and in step 4 report only defects that every redesign would keep.
-2. **The PR against the issue and spec.** Requirements that are missing or partial, behavior nobody asked for, and requirements that look implemented but are wrong. Quote the spec line for each.
-3. **The approach.** Does the design fit the problem and the architecture (ADRs, existing patterns)? Is there a simpler way, such as an existing helper or a smaller change?
-4. **The code:** [code.md](code.md).
-5. **Comments and docs in the diff:** check comments with `code-comments` and Markdown with `writing-documentation`, and check that both still match the code.
-6. **Threads and requested changes.** Map each thread and review request, resolved or not, to the current code with the "Map Feedback to Code" steps and the States of `pr-review-readiness`. A thread that is resolved but not fixed is a finding.
+1. **The problem.** What problem does the PR solve, in its own words? Is it real and worth this change? If not, the verdict is **Close**, and the review stops here.
+2. **How would it solve it?** For every part where code already exists, the question is: why not change the existing code? Find every place that uses it. If all of them are in code we own, the answer is to change the existing code and adapt those places. If you found no other use but still suspect one, ask me.
+
+Then read the diff, CI, and the threads and review bodies (`~/.agents/skills/pr-review-readiness/scripts/fetch-pr-feedback.sh --pr <N>` reads all of them). Each place where the subagent's solution is better than the PR's is a numbered finding.
+
+3. **The code:**
+   - **Against the issue and spec:** requirements that are missing or partial, behavior nobody asked for, and requirements that look implemented but are wrong. Quote the spec line for each.
+   - **Code checks:** [code.md](code.md).
+   - **Comments, names and docs in the diff:** check comments, test names and new identifiers with `code-comments-writer`; its rule "lasting behavior, not implementation history" applies to names too, so a name like `OLD_X` or a test "works as before" is a finding, not a naming nit. Check Markdown with `writing-documentation`, and check that both still match the code.
+   - **Threads and requested changes:** map each thread and review request, resolved or not, to the current code with the "Map Feedback to Code" steps and the States of `pr-review-readiness`. A thread that is resolved but not fixed is a finding.
 
 When `./docs/task/` exists, save the review by `tracking-pr-reviews` (workspace, status table, refresh). Otherwise answer in chat only, and say that nothing was saved.
 
 ## Code mode
 
-Run steps 4 and 5. When a spec exists, also run step 2 against the diff. Answer in chat.
+Run the code checks and the comments, names and docs check. When a spec exists, also check the diff against it. Answer in chat.
+
+## Quality mode
+
+Run the Simplicity, Structure and Maintainability sections of [code.md](code.md), and the comments, names and docs check. Skip the spec, the issue, the threads, and the Security, Performance and Correctness sections. A defect you see without looking for it (a crash, a security hole) gets one line under **Also found**. Answer in chat.
 
 ## PostgreSQL
 
@@ -54,6 +63,6 @@ When the diff changes PostgreSQL queries, schema, or migrations, also apply `pos
 
 Give the verdict first: **Approve**, **Request changes**, **Needs discussion**, or in PR mode **Close** (the issue does not need this PR). Follow it with one line for each step you ran: its result, or why you skipped it, so that a pass in one step does not hide a failure in another.
 
-Then the findings, most harmful first. Each finding gives the location, what goes wrong and when, and the specific change that fixes it. Leave out cosmetic notes (naming, formatting) when the review has larger findings, because they bury the findings that matter. A review with no findings says so.
+Then the findings, most harmful first. Each finding gives the location, what goes wrong and when, and the specific change that fixes it. Leave out cosmetic notes (formatting, a name that is only a matter of taste) when the review has larger findings, because they bury the findings that matter. Only those are cosmetic: a long function, duplication or a missing index is a finding. A name that misleads the reader is not cosmetic: it says something the code does not do, or it describes the change instead of the code. Report it with the other findings. Report everything else you noticed in this answer. A problem outside the diff goes under **Also found**, and a saved review keeps it in `findings.md`, because I read a finding that appears only after my question as one you hid. A review with no findings says so.
 
 A saved report file follows `writing-review-findings`.

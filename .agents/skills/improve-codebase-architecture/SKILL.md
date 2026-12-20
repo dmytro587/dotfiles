@@ -77,7 +77,7 @@ Once the user picks a candidate, drop into a grilling conversation. Walk the des
 
 Side effects are proposed inline as decisions crystallize, and written only with the user's explicit approval (grilling does not authorize repository writes):
 
-- **Naming a deepened module after a concept not in `CONTEXT.md`?** Propose the term for `CONTEXT.md` — same discipline as `/grill-with-docs` (see [CONTEXT-FORMAT.md](../grill-with-docs/CONTEXT-FORMAT.md)). Offer to create the file if it doesn't exist; write only on approval.
+- **Naming a deepened module after a concept not in `CONTEXT.md`?** Propose the term for `CONTEXT.md` (see [CONTEXT-FORMAT.md](CONTEXT-FORMAT.md)). Offer to create the file if it doesn't exist; write only on approval.
 - **Sharpening a fuzzy term during the conversation?** Propose the `CONTEXT.md` change; write on approval.
-- **User rejects the candidate with a load-bearing reason?** Offer an ADR, framed as: _"Want me to record this as an ADR so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing — skip ephemeral reasons ("not worth it right now") and self-evident ones. See [ADR-FORMAT.md](../grill-with-docs/ADR-FORMAT.md).
+- **User rejects the candidate with a load-bearing reason?** Offer an ADR, framed as: _"Want me to record this as an ADR so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing — skip ephemeral reasons ("not worth it right now") and self-evident ones. See [ADR-FORMAT.md](ADR-FORMAT.md).
 - **Want to explore alternative interfaces for the deepened module?** See [INTERFACE-DESIGN.md](INTERFACE-DESIGN.md). Make subagent-based exploration optional: if parallel subagent tools are unavailable, compare alternatives inline instead.
