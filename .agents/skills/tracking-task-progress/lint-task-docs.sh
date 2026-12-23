@@ -32,6 +32,7 @@ set -uo pipefail
 # not become a target to write down to.
 readonly PROGRESS_WARN_WORDS=3000
 readonly RECORD_WARN_WORDS=150
+readonly BANNER_WARN_WORDS=80
 
 readonly SIZE_GUIDANCE="size-warning: no fix is required. If a record is no longer current state (history of finished steps, evidence, side work, closed items), move it to the file that owns it and link it. Do not shorten a conclusion, a reason, a risk or an open item, and do not split a record, to make the file smaller. If nothing can move, leave the file as it is; the reply needs no line about it."
 
@@ -69,9 +70,12 @@ function check_size() {
   fi
   for file in progress.md decisions.md; do
     [ -f "$dir/$file" ] || continue
-    awk -v file="$file" -v max="$RECORD_WARN_WORDS" '
+    awk -v file="$file" -v max="$RECORD_WARN_WORDS" -v bmax="$BANNER_WARN_WORDS" '
       /^```/ { fence = !fence; next }
       fence { next }
+      file == "progress.md" && /^> \*\*[^*]+:\*\*/ {
+        if (NF > bmax) printf "size-warning: %s:%d: a banner line of %d words. Replace it with the current snapshot; move older results to State or runs/.\n", file, NR, NF
+      }
       /^[[:space:]]*([-*]|[0-9]+\.)[[:space:]]/ {
         if (NF > max) printf "size-warning: %s:%d: a record of %d words. Does part of it (history, evidence, method) belong in the file that owns that detail?\n", file, NR, NF
       }
@@ -163,7 +167,10 @@ function check_labels() {
       my @labels;
       push @labels, $1 while /\b([Tt]asks?\s+(?>$list))(?!\s*\()/g;
       push @labels, $1 while /(?<![\w\/-])((?:AC|D|W|P)\d+)\b(?!\s+\()/g;
-      push @labels, $1 while /(?<![\w&\/])(#\d{2,})\b(?!\s+\()/g;
+      # A PR description goes to GitHub, which shows the title of a "#123" reference itself.
+      if ($f !~ m{(^|/)PR_DESCRIPTION\.md$}) {
+        push @labels, $1 while /(?<![\w&\/])(#\d{2,})\b(?!\s+\()/g;
+      }
       for my $l (@labels) {
         # Where a label is defined: a heading ("## W1. Title", "# Task 3: Title") or
         # the first cell of a table row ("| W1 | Blocker | ...").

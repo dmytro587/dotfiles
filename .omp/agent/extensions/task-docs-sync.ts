@@ -28,7 +28,7 @@ export default function (pi: ExtensionAPI) {
     if (requestRunPending) return
     requested = false
     remindedInRun = false
-    await pi.exec("bash", [SCRIPT, "start", session, ctx.cwd], { timeout: SCRIPT_TIMEOUT_MS })
+    await pi.exec("bash", [SCRIPT, "start", session], { timeout: SCRIPT_TIMEOUT_MS })
     const result = await pi.exec("bash", [SCRIPT, "goal", ctx.cwd], { timeout: SCRIPT_TIMEOUT_MS })
     const goal = result.stdout.trim()
     if (result.code !== 0 || !goal) return

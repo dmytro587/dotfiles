@@ -8,7 +8,7 @@ argument-hint: "<PR number or URL, commit range, branch, or file path>"
 
 Review code changes, and for a pull request also the reason it exists. I read the verdict to decide what happens to the change, so every finding names what to change.
 
-Reviews are read-only. Do not fix code, and do not write to GitHub without my approval (see "Pull requests" in AGENTS.md).
+Reviews are read-only, except for the review files in `./docs/task/` (see "Save the review"). Do not fix code, and do not write to GitHub without my approval (see "Pull requests" in AGENTS.md).
 
 ## Choose the mode
 
@@ -45,15 +45,26 @@ Then read the diff, CI, and the threads and review bodies (`~/.agents/skills/pr-
    - **Comments, names and docs in the diff:** check comments, test names and new identifiers with `code-comments-writer`; its rule "lasting behavior, not implementation history" applies to names too, so a name like `OLD_X` or a test "works as before" is a finding, not a naming nit. Check Markdown with `writing-documentation`, and check that both still match the code.
    - **Threads and requested changes:** map each thread and review request, resolved or not, to the current code with the "Map Feedback to Code" steps and the States of `pr-review-readiness`. A thread that is resolved but not fixed is a finding.
 
-When `./docs/task/` exists, save the review by `tracking-pr-reviews` (workspace, status table, refresh). Otherwise answer in chat only, and say that nothing was saved.
-
 ## Code mode
 
-Run the code checks and the comments, names and docs check. When a spec exists, also check the diff against it. Answer in chat.
+Run the code checks and the comments, names and docs check. When a spec exists, also check the diff against it.
 
 ## Quality mode
 
-Run the Simplicity, Structure and Maintainability sections of [code.md](code.md), and the comments, names and docs check. Skip the spec, the issue, the threads, and the Security, Performance and Correctness sections. A defect you see without looking for it (a crash, a security hole) gets one line under **Also found**. Answer in chat.
+Run the Simplicity, Structure and Maintainability sections of [code.md](code.md), and the comments, names and docs check. Skip the spec, the issue, the threads, and the Security, Performance and Correctness sections. A defect you see without looking for it (a crash, a security hole) gets one line under **Also found**.
+
+## Save the review
+
+Save every review, in every mode, in `./docs/task/` of the current git worktree, so that the findings stay available after the chat. **REQUIRED SUB-SKILL:** load `tracking-task-progress` before you write the first file, and run its lint after the last one.
+
+- **No `./docs/task/` yet:** create it once the scope is stated, without asking. Write only what the review needs: `progress.md` (status banner, one State line for the review, Context files) and `spec.md`, whose Goal is the verdict on the stated scope. Add `decisions.md` and other files only when the review or a later request needs them.
+- **PR mode:** the `review/` workspace of `tracking-pr-reviews` (status table, refresh).
+- **Code and quality mode:** one file per review round in `./docs/task/code-review/`, named for the date, the mode and the scope, for example `code-review/2026-12-21-quality-auth-retry.md`. A later round of the same scope gets a new file that links the earlier one and gives the current status of each earlier finding.
+- **`progress.md`:** link the review from Context files, and keep one State line for it with the verdict and the count of open findings. A finding that blocks the current Next action also goes into Next action.
+- **Not saved:** only when I ask for a chat-only review or name another place, or when the work is not in a git worktree. Then say in the answer that nothing was saved and why.
+- **As a subagent:** do not write in `./docs/task/`. Return the report; the agent that started you saves it.
+
+The chat answer summarizes the saved review, gives its path, and holds nothing that the file lacks.
 
 ## PostgreSQL
 
@@ -63,6 +74,6 @@ When the diff changes PostgreSQL queries, schema, or migrations, also apply `pos
 
 Give the verdict first: **Approve**, **Request changes**, **Needs discussion**, or in PR mode **Close** (the issue does not need this PR). Follow it with one line for each step you ran: its result, or why you skipped it, so that a pass in one step does not hide a failure in another.
 
-Then the findings, most harmful first. Each finding gives the location, what goes wrong and when, and the specific change that fixes it. Leave out cosmetic notes (formatting, a name that is only a matter of taste) when the review has larger findings, because they bury the findings that matter. Only those are cosmetic: a long function, duplication or a missing index is a finding. A name that misleads the reader is not cosmetic: it says something the code does not do, or it describes the change instead of the code. Report it with the other findings. Report everything else you noticed in this answer. A problem outside the diff goes under **Also found**, and a saved review keeps it in `findings.md`, because I read a finding that appears only after my question as one you hid. A review with no findings says so.
+Then the findings, most harmful first. Each finding gives the location, what goes wrong and when, and the specific change that fixes it. Leave out cosmetic notes (formatting, a name that is only a matter of taste) when the review has larger findings, because they bury the findings that matter. Only those are cosmetic: a long function, duplication or a missing index is a finding. A name that misleads the reader is not cosmetic: it says something the code does not do, or it describes the change instead of the code. Report it with the other findings. Report everything else you noticed in this answer. A problem outside the diff goes under **Also found**, and the saved review keeps it too (in PR mode, in `findings.md`), because I read a finding that appears only after my question as one you hid. A review with no findings says so.
 
 A saved report file follows `writing-review-findings`.

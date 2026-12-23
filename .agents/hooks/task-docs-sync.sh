@@ -16,18 +16,21 @@
 # details; the copy next to the latest message keeps it in view.
 #
 # When docs/task changed and the folder has spec.md, the end-of-turn request also lists
-# the findings of lint-task-docs.sh from the tracking-task-progress skill. Older folders
-# are not linted here, because the findings would push the agent into a restructure
-# that the user did not ask for. Size warnings come under their own header that asks
-# for no fix: a hard size limit made agents shorten text to fit the number. The mark
-# holds the word count of progress.md at the prompt, so that the size warning needs
-# growth in the turn, not only a large file.
+# the hard findings of lint-task-docs.sh from the tracking-task-progress skill. Older
+# folders are not linted here, because the findings would push the agent into a
+# restructure that the user did not ask for. Size warnings are left out: listed in every
+# request, they made agents report on them in each reply. The agent still sees them
+# when it runs the lint, as the skill says.
+#
+# The sync is bookkeeping. Agents put "the files already match" and lint results into
+# their replies, above or instead of the answer, so the request asks for a reply
+# without them.
 #
 # Shared by Claude Code (hooks in ~/.claude/settings.json) and OMP
 # (~/.omp/agent/extensions/task-docs-sync.ts).
 #
 # Usage:
-#   task-docs-sync.sh start <session> [<dir>]  mark the start of a user prompt
+#   task-docs-sync.sh start <session>          mark the start of a user prompt
 #   task-docs-sync.sh check <session> <dir>    print the request when docs/task changed since the mark
 #   task-docs-sync.sh notice <dir>             print the session-start notice when docs/task exists
 #   task-docs-sync.sh goal <dir>               print the Goal section of docs/task/spec.md (or progress.md) with its header
@@ -47,13 +50,13 @@ Files in docs/task/ changed in this turn. Before you end the turn, follow the `t
 - Replace a record that changed. Do not add a second record next to it.
 - Parts that show the current state (for example Next action, open questions and risks, Dependencies, blocker lists, dependency diagrams) hold only what is still true. Remove an item that is no longer true, after its outcome is in its home (a State line, a decision, the backlog, or a context file). A risk that still applies stays.
 - Records stay: State lines of finished steps and their results, checklist items, decisions that still hold, and context file content. Change their status; do not delete them.
-- In PR_DESCRIPTION.md, this sync ticks checklist boxes. Make any other change to it with the `pr-description-maker` skill, which checks the whole text after each edit.
+- In PR_DESCRIPTION.md, this sync ticks checklist boxes. Make any other change to it with the `writing-github` skill (`pr-descriptions.md`), which checks the whole text after each edit.
 - If a step became done in this turn, check the next milestone as the skill says ("Check the next milestone before you report one done"). If your reply did not brief it, give the brief now.
 - If you are not sure that an item is resolved, keep it and say so to the user.
 EOF
 readonly REQUEST
 
-readonly CLOSING='If everything already matches, end the turn with no edit.'
+readonly CLOSING='If everything already matches, make no edit. The sync is bookkeeping, not part of what the user asked: leave it out of your reply (for example "the task files already match" or a lint result). Mention a task-doc change only when it changes what the user decides or does next, such as the milestone brief or an item you could not resolve.'
 
 # Added only for a PR review workspace, so other tasks do not get it.
 read -r -d '' REVIEW_REQUEST <<'EOF'
@@ -65,7 +68,6 @@ EOF
 readonly REVIEW_REQUEST
 
 readonly LINT_HEADER='Fix these findings of lint-task-docs.sh (tracking-task-progress skill) before you end the turn:'
-readonly SIZE_HEADER='Size warnings of lint-task-docs.sh, for information. Do not shorten text to make them go away:'
 
 # Relative to this file, so it works from the dotfiles copy and from ~/.agents/hooks.
 LINT="$(dirname "${BASH_SOURCE[0]}")/../skills/tracking-task-progress/lint-task-docs.sh"
@@ -86,17 +88,12 @@ function worktree_root() {
   git -C "$1" rev-parse --show-toplevel 2>/dev/null || echo "$1"
 }
 
-# The mark is a file whose time is the start of the turn. With a directory, it also holds
-# the word count of progress.md at that time.
+# The mark is an empty file whose time is the start of the turn.
 function start() {
-  local marker words=""
+  local marker
   marker=$(marker_path "$1")
   readonly marker
-  if [ -n "${2:-}" ] && [ -f "$(worktree_root "$2")/docs/task/progress.md" ]; then
-    words=$(wc -w < "$(worktree_root "$2")/docs/task/progress.md" | tr -d ' ')
-  fi
-  readonly words
-  mkdir -p "$MARKER_DIR" && printf '%s' "$words" > "$marker"
+  mkdir -p "$MARKER_DIR" && : > "$marker"
 }
 
 # Prints the end-of-turn request when any file or folder in docs/task/ is newer than the
@@ -118,32 +115,20 @@ function check() {
     if [ -d "$root/docs/task/review" ]; then
       printf '%s\n' "$REVIEW_REQUEST"
     fi
-    lint_findings "$root/docs/task" "$marker"
+    lint_findings "$root/docs/task"
     printf '%s\n' "$CLOSING"
   fi
 }
 
-# Runs lint-task-docs.sh and prints its output in two blocks: hard findings under a
-# "fix these" header, and size warnings under a header that asks for no fix. The word
-# count saved in the mark is passed as the baseline, so the size warning for
-# progress.md fires only when the file also grew in this turn.
-# Arguments: the task folder, the mark file.
+# Runs lint-task-docs.sh and prints its hard findings under a "fix these" header.
+# Size warnings are dropped (see the top of this file).
+# Argument: the task folder.
 function lint_findings() {
-  local baseline output hard size
+  local hard
   [ -f "$1/spec.md" ] && [ -f "$LINT" ] || return 0
-  baseline=$(cat "$2" 2>/dev/null)
-  readonly baseline
-  if [[ "$baseline" =~ ^[0-9]+$ ]]; then
-    output=$(bash "$LINT" --task-dir "$1" --baseline-words "$baseline" 2>/dev/null)
-  else
-    output=$(bash "$LINT" --task-dir "$1" 2>/dev/null)
-  fi
-  readonly output
-  hard=$(grep -v '^size-warning: ' <<< "$output")
-  size=$(grep '^size-warning: ' <<< "$output")
-  readonly hard size
+  hard=$(bash "$LINT" --task-dir "$1" 2>/dev/null | grep -v '^size-warning: ')
+  readonly hard
   [ -z "$hard" ] || printf '%s\n%s\n' "$LINT_HEADER" "$hard"
-  [ -z "$size" ] || printf '%s\n%s\n' "$SIZE_HEADER" "$size"
 }
 
 function notice() {
@@ -191,7 +176,7 @@ function claude_prompt() {
   session=$(jq -r '.session_id // empty' <<< "$input")
   dir=$(jq -r '.cwd // empty' <<< "$input")
   readonly session dir
-  [ -n "$session" ] && start "$session" "$dir"
+  [ -n "$session" ] && start "$session"
   [ -n "$session" ] && rm -f "$(marker_path "$session").reminded"
   # Claude Code adds the stdout of a UserPromptSubmit hook to the context.
   [ -n "$dir" ] && goal "$dir"
@@ -235,7 +220,7 @@ function claude_stop() {
   # starts with no user prompt (a background task notice, a scheduled wake-up) gets the
   # same request again.
   if [ "$(jq -r '.stop_hook_active // false' <<< "$input")" = "true" ]; then
-    start "$session" "$dir"
+    start "$session"
     return 0
   fi
   request=$(check "$session" "$dir")
@@ -254,7 +239,7 @@ function claude_session_start() {
 }
 
 case "${1:-}" in
-  start) start "$2" "${3:-}" ;;
+  start) start "$2" ;;
   check) check "$2" "$3" ;;
   notice) notice "$2" ;;
   goal) goal "$2" ;;

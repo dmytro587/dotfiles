@@ -1,6 +1,6 @@
 ---
 name: writing-review-findings
-description: Use when asked, manually or automatically, to dump a completed review, audit, assessment, or findings into a new Markdown file. Not for review text that will be posted on GitHub, such as `requested-changes-comments.md` (writing-github-comments). Long reports get a reader map (what each section settles, and how deep it goes) before evidence. Keep one settled-versus-unverified split in the verdict, the findings, and any overview. Put logs and other non-critical support at the end of the section, inside closed details toggles.
+description: Use when asked, manually or automatically, to dump a completed review, audit, assessment, or findings into a new Markdown file. Not for review text that will be posted on GitHub, such as `requested-changes-comments.md` (writing-github comments.md). Long reports get a reader map (what each section settles, and how deep it goes) before evidence. Keep one settled-versus-unverified split in the verdict, the findings, and any overview. Put logs and other non-critical support at the end of the section, inside closed details toggles.
 ---
 
 # Writing Review Findings

@@ -114,7 +114,7 @@ If Not ready, name the minimum set of fixes before re-requesting review.]
 | ID | Feedback (short) | Link | Fix state | Thread | Evidence | Action |
 |----|------------------|------|-----------|--------|----------|--------|
 | R1 | [One-line summary of what was requested] | [comment or review URL] | fixed | resolved | `file.ts:10-24` | None |
-| R2 | … | … | fixed | open | … | Reply on thread summarizing fix; ask reviewer to resolve |
+| R2 | … | … | fixed | open | … | Resolve thread (no reply) |
 | R3 | … | … | partially fixed | open | … | [What remains, as a concrete fix] |
 | R4 | … | … | open | resolved | not in diff | Reopen thread; implement fix or explain mistaken resolve |
 | R5 | … | … | declined | open | … | Post review reply with rationale; expect reviewer pushback |
@@ -138,10 +138,12 @@ Include this section **only** when a row is **open**, **partially fixed**, or **
 - **What was asked:** …
 - **Current state in diff:** … (cite file/lines or "absent")
 - **Recommended move:** [implement X | split to follow-up issue | reply with rationale and ask for acceptance]
-- **Draft reply (optional):** the reply the author could post on the thread, written with `writing-github-comments`
+- **Draft reply (optional):** the reply the author could post on the thread, written with `writing-github` (`comments.md`)
 ````
 
 The Action column and the draft replies are advice. Do not post a reply, resolve or reopen a thread, or re-request review unless the user asks for it or approves it in this conversation.
+
+For **fixed** rows with an open thread, resolve the thread with no reply — do not post prose that repeats what the commit already shows. Draft a reply only for **declined** rows, direct reviewer questions, or a non-obvious constraint/decision the diff does not show.
 
 ## Verdict Rules
 
@@ -161,7 +163,7 @@ A **resolved** thread on an **open** or **partially fixed** row is the highest p
 ## Integration
 
 - After fixing **open** rows, run `verification-before-completion` on claims, then re-run this skill.
-- When a fix changed behavior that the PR body states, the body is stale: use `pr-description-maker`.
+- When a fix changed behavior that the PR body states, the body is stale: use `writing-github` (`pr-descriptions.md`).
 - For first-pass quality review of the diff, use `review`.
 
 ## Red Flags

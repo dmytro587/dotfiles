@@ -26,7 +26,7 @@ Keep short criteria and coverage notes in `pr-context.md`. Use a separate linked
 
 | Mode | When | What you do |
 |---|---|---|
-| **Initial** | No saved review for this PR | If `./docs/task/` exists, create `review/` in it without asking, then review. If it does not exist, do not create it: review in chat with the same parts (context, criteria, coverage, findings), and say that nothing was saved. |
+| **Initial** | No saved review for this PR | Create `review/` in `./docs/task/` without asking, then review. If `./docs/task/` does not exist, create it first as "Save the review" in the `review` skill says. Review in chat only in the cases where that section allows it, with the same parts (context, criteria, coverage, findings), and say that nothing was saved. |
 | **Refresh** | A saved review exists and the PR changed | Read the saved files first. Recheck findings and affected criteria within the requested scope against the new head. Do not start a new full review. A new defect found while checking is recorded as a new finding; a broad re-review needs its own request. |
 
 To decide if a saved review is stale, compare the head SHA in `pr-context.md` with the current one (`gh pr view --json headRefOid`). If the SHA is the same, only the GitHub state can have changed: read the review bodies, threads and replies, and do not recheck the code. If it differs, recheck every finding that is not closed against the new head, also one whose files did not change: its fix can land in another file, and its answer in an issue or the PR description. The files changed between the two SHAs show which criteria and closed findings the new commits may affect. In both cases, read the threads and reviews of every reviewer, and compare the posted review bodies with `requested-changes-comments.md`: the user can post text outside the session, and posted text leaves the file and becomes a link in the status table. Save the new head SHA when the refresh is complete.
@@ -105,7 +105,7 @@ Below it: the review decision, CI, the reviews with what each holds, comments th
 
 ## Review comments file
 
-`requested-changes-comments.md` mirrors the text that goes to GitHub. The PR author reads it there, without our workspace. **REQUIRED SUB-SKILL:** use `writing-github-comments` for how each text reads (no social language, update in place, numbers with their inputs, no local bookkeeping, a check of the whole text after each edit). The rules below set what to draft and its format:
+`requested-changes-comments.md` mirrors the text that goes to GitHub. The PR author reads it there, without our workspace. **REQUIRED SUB-SKILL:** use `writing-github` (`comments.md`) for how each text reads (no social language, update in place, numbers with their inputs, no local bookkeeping, a check of the whole text after each edit). The rules below set what to draft and its format:
 
 - Write only what the author needs to act: the location, the problem, and the request. Keep the evidence, research, rejected options, and history in `findings.md`. Contrast: a link to the code line at the pinned head belongs in the comment; a link to an outside library or a version check does not;
 - Draft every open finding of ours that is not on GitHub yet, nits included, in the turn you find it. A nit is also a change that the user may want, and the user chooses what to skip. Do not draft another reviewer's finding that is already on GitHub, unless the user wants a reply;
@@ -113,7 +113,7 @@ Below it: the review decision, CI, the reviews with what each holds, comments th
   - remove or rewrite its text here;
   - record the outcome in the status table of `findings.md` (status, reason, and the post link with its marker);
 - Give each item its target: a new review comment, a reply in an existing thread (link it), or a new issue;
-- For each comment: a severity label, a location link, the problem in 1 to 3 sentences with a concrete case, then the change that must be made, as a direct request (see `writing-github-comments`). Add one visual (GitHub renders Mermaid) only when it replaces reading;
+- For each comment: a severity label, a location link, the problem in 1 to 3 sentences with a concrete case, then the change that must be made, as a direct request (see `writing-github` `comments.md`). Add one visual (GitHub renders Mermaid) only when it replaces reading;
 - In plain text (a review body or a PR comment), give each request its checkbox as "Mark requests as done on GitHub" says. An inline comment needs no checkbox, because its thread has a Resolve button;
 - One header line says which head the text is for;
 - When a review has nothing to post (for example an approval), do not create the file.

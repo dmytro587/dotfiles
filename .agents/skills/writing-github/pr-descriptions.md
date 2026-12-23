@@ -1,7 +1,3 @@
----
-name: pr-description-maker
-description: Use when writing, updating, or rewriting a pull request description, including a description file that several sessions or agents have edited and that reads like a work log, and when you change a description file on your own because the diff, its tests, or its review changed.
----
 # PR Description Creation Instructions
 
 Write PR descriptions for reviewers, not for local implementation planning.
@@ -20,6 +16,7 @@ Run these checks before you return a description, when you wrote it from scratch
 5. Search the text for four defects and remove each one you find: a diff block that repeats the PR diff, first-person wording ("I did not"), how you reached the change (where you first put it, what you tried before), and a line that credits a tool or an agent (add one only if the user or the repository asks).
 6. For each change, ask: would a teammate know the problem, why this change addresses it, and the main tradeoff without our context?
 7. For each feature, exclusion, or limit, ask: does the reader know what it is and why it matters?
+8. If the description includes `## Changes`, verify each part is a compact structural sketch (such as a `diff` block, target call flow, contract, type, or shallow file tree), not prose paragraphs or a file-by-file changelog.
 
 ## Rules
 
@@ -90,7 +87,7 @@ The examples below show each side of the choice. They are not limits.
 | Decisions | Why this way, and not another? | A reviewer could reasonably ask for another approach, or the choice has a cost. State the reason, and the alternative and the cost if they are real | Only one reasonable way exists, or you know the behavior but not the reason. Describe the behavior under How it works, or ask the user |
 | Limits | What would a reader wrongly assume that this does? | The approach leaves a lasting gap that a reader should know | Nothing here could mislead a reader. A gap that planned work closes is not a limit |
 | Future work | Would knowing the plan change how the reader judges this PR? | The change looks incomplete now, a decision only makes sense because of what comes later, or code is not used yet and a known next step needs it. State intent and result, not implementation steps | We might improve it some day, and that changes nothing in how this PR reads. Never write a plan that nobody stated |
-| Changes | What are the separate parts of this PR? | Several separate changes. For a fix: Background, Problem with one example, Fix. For a feature: What it adds, How it works. Use the shape in "Changes section" below | One change that the text above already describes. A few lines of diff that the reviewer sees in the PR diff add nothing: show a structure the diff does not show, or show nothing |
+| Changes | What is the changed shape of the system? | Several separate changes or a structural change across files. Use the sketch shape in "Changes section" below | One small change that the text above already describes. A few lines of diff that the reviewer sees in the PR diff add nothing: show a structure the diff does not show, or leave the section out |
 | Other changes | What was done outside the task? | A refactor made along with the task | Nothing outside the task |
 | Testing | What can a reviewer not see from CI? | Behavior that the tests do not cover, manual steps with their result, or a test coverage list in a details block. Put these under their own `## Testing` heading, not under another section | Only that CI passed, because the PR shows it. Also syntax, format, or `git diff --check` results, or failures that must be fixed before merge |
 | Manual migrations | What must an operator do by hand? | Any action on a cluster or environment that CI/CD does not apply, whatever kind of change causes it. Follow "Manual migrations list" below | CI/CD applies every change |
@@ -107,7 +104,19 @@ sequenceDiagram
 
 ## Changes section
 
-Make the Changes section a compact structural view, like a `/show-me` sketch. Do not write it as prose or as a file-by-file changelog. The reader must see the changed shape of the system without reading the diff.
+Make `## Changes` a compact structural sketch, not prose paragraphs or a file-by-file changelog. The reader must see the changed shape of the system in seconds without reading the diff.
+
+Show the shape with a `diff` block (call flow, contract, type, or shallow file tree) and short inline comments for invariants, instead of narrating each file (for other visual shapes, see the `show-me` skill):
+
+Bad (prose changelog):
+- `OrderService.submit` now calls `validateItems` before `chargeCard`, and `validateItems` in `orders/validate.ts` rejects empty carts with HTTP 400 while preserving idempotency keys.
+
+Good (structural sketch):
+```diff
+ OrderService.submit
++  validateItems(cart)    # empty cart -> 400
+   chargeCard(payment)    # idempotency key unchanged
+```
 
 Include only the views that help explain this PR. A view with no real change in this PR stays out: a PR that changes only an endpoint gets no file tree or component tree. Possible views:
 

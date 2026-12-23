@@ -150,7 +150,7 @@ function link_agents_instructions() {
   # Agents add terms at runtime, so the file must be a link to keep the repository copy current
   ln -sfn "$(pwd)/.agents/known-terms.md" "$HOME/.agents/known-terms.md"
 
-  for agent_dir in "$HOME/.omp" "$HOME/.factory"; do
+  for agent_dir in "$HOME/.omp" "$HOME/.factory" "$HOME/.gemini"; do
     if [ -d "$agent_dir" ]; then
       ln -sfn "$HOME/.agents/AGENTS.md" "$agent_dir/AGENTS.md"
     fi
