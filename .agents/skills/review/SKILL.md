@@ -47,7 +47,9 @@ Then read the diff, CI, and the threads and review bodies (`~/.agents/skills/pr-
 
 ## Code mode
 
-Run the code checks and the comments, names and docs check. When a spec exists, also check the diff against it.
+**REQUIRED:** read [code.md](code.md) and load `code-comments-writer` before you judge the code, also when the request brings its own list of checks. That list adds to these checks and does not replace them.
+
+Run every section of code.md, and the comments, names and docs check of PR mode. When a spec exists, also check the diff against it.
 
 ## Quality mode
 
@@ -72,8 +74,10 @@ When the diff changes PostgreSQL queries, schema, or migrations, also apply `pos
 
 ## Output
 
-Give the verdict first: **Approve**, **Request changes**, **Needs discussion**, or in PR mode **Close** (the issue does not need this PR). Follow it with one line for each step you ran: its result, or why you skipped it, so that a pass in one step does not hide a failure in another.
+Give the verdict first: **Approve**, **Request changes**, **Needs discussion**, or in PR mode **Close** (the issue does not need this PR). Follow it with one line for each step you ran: the checklist file or skill you read for it and its result, or why you skipped it. A step whose file you did not read is reported as skipped, not as passed.
 
 Then the findings, most harmful first. Each finding gives the location, what goes wrong and when, and the specific change that fixes it. Leave out cosmetic notes (formatting, a name that is only a matter of taste) when the review has larger findings, because they bury the findings that matter. Only those are cosmetic: a long function, duplication or a missing index is a finding. A name that misleads the reader is not cosmetic: it says something the code does not do, or it describes the change instead of the code. Report it with the other findings. Report everything else you noticed in this answer. A problem outside the diff goes under **Also found**, and the saved review keeps it too (in PR mode, in `findings.md`), because I read a finding that appears only after my question as one you hid. A review with no findings says so.
+
+While a PR is not merged, valid low-severity findings are still fixed rather than deferred as "not worth a push", or explicitly recorded as rejected with a reason. Contrast: after merge, follow-up cleanup is weighed against the cost of a new PR.
 
 A saved report file follows `writing-review-findings`.

@@ -42,3 +42,17 @@ Load this file before you add, move or remove a record in `decisions.md`, Known 
 - When an item is resolved, remove it after you record the outcome in its home (a decision, a State line, a task file).
 - An open item has one home, `progress.md`. A context file can mark a fact "Not verified" next to its evidence, but keeps no list of open questions. Exception: review records keep their own status (`review/findings.md` by `tracking-pr-reviews`, `review-feedback.md` by `pr-review-readiness`, `spec-review/` by `reviewing-task-specs`); `progress.md` gets their counts in a State line, and an open item only for a finding that blocks Next action or needs the user.
 - When the user asks to close the open items, work on every item, Risks included. A Risk needs the user's decision: present the options and their effects, and ask.
+
+## Milestone brief
+
+AGENTS.md (reply mode 3) gives the questions and their order. Take each answer from the task files, and do not invent what they do not record:
+
+1. The unit and why it is next: Next action in `progress.md` and the task map in `spec.md`.
+2. Done when, with the criteria it covers: the task file.
+3. Scope, risk, cost and rollback: the task file. Mark an estimate as an estimate and an untested rollback as untested.
+4. On "go": your steps with a link to the plan, and each stop point (a failed check, another person, a command the user runs). A gap you can fix yourself is a step here; for an open choice with a safe default, name your recommendation at the step.
+5. Needs you: each thing "go" cannot give, with evidence, your recommendation and the step it blocks, or "nothing". A recorded decision is not a gap unless new evidence changes it.
+6. Work that can run at the same time.
+7. Last line: the words the user says and your first step. When "Needs you" blocks that step, ask with the ask-user tool after the brief, with your recommendation preselected.
+
+A finding outside the milestone gets one line after the brief, and only if it changes what the user does next.

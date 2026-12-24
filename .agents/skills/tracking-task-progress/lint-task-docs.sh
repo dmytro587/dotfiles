@@ -16,6 +16,8 @@
 #   step-number   "Next action 2" outside the Next action section of progress.md; the
 #              number changes when the list is renumbered, so name the step itself.
 #   status     a task file has no "Status:" paragraph; status lives in progress.md State.
+#   open-items Open questions and risks in progress.md mixes user-blocked and step-blocked
+#              items in a flat list instead of grouping them (see reference.md).
 #   unpushed   no commit that is not pushed yet touches docs/task/, because it must never
 #              be pushed.
 #
@@ -167,8 +169,9 @@ function check_labels() {
       my @labels;
       push @labels, $1 while /\b([Tt]asks?\s+(?>$list))(?!\s*\()/g;
       push @labels, $1 while /(?<![\w\/-])((?:AC|D|W|P)\d+)\b(?!\s+\()/g;
-      # A PR description goes to GitHub, which shows the title of a "#123" reference itself.
-      if ($f !~ m{(^|/)PR_DESCRIPTION\.md$}) {
+      # GitHub-facing drafts (PR descriptions, issue/comment drafts under github/) go to
+      # GitHub, which renders "#123" titles itself and forbids local bracket bookkeeping.
+      if ($f !~ m{(?:^|/)github/}i && $f !~ m{(?:^|/)(?:[^/]*[-_])?pr[-_]description[^/]*\.md$}i) {
         push @labels, $1 while /(?<![\w&\/])(#\d{2,})\b(?!\s+\()/g;
       }
       for my $l (@labels) {
@@ -219,6 +222,47 @@ function check_status() {
       echo "status: $file:$line: a Status paragraph; status lives only in the State section of progress.md"
     done
   done < <(cd "$dir" && find tasks -name '*.md' | LC_ALL=C sort)
+}
+
+# Reports when progress.md's "Open questions and risks" mixes user-blocked items and
+# step-blocked items ("Waits for: <step>") in a flat list instead of grouping them under
+# "- Needs the user now:" and "- Waits for a planned step:" (see reference.md).
+function check_open_items_grouping() {
+  local dir=$1
+  [ -f "$dir/progress.md" ] || return 0
+  perl -CSD -ne '
+    if (/^\s*```/) { $fence = !$fence; next }
+    next if $fence;
+    if (/^## (.*?)\s*$/) {
+      $inside = ($1 eq "Open questions and risks");
+      $sec_line = $. if $inside;
+      next;
+    }
+    next unless $inside;
+    if (/^[-*]\s+(Needs the user now|Waits for a planned step):/i) {
+      $grouped = 1;
+      next;
+    }
+    if (/^[-*]\s+(.*)$/) {
+      my $item = $1;
+      next if $item =~ /^(none|nothing)\b\.?$/i;
+      if ($item =~ /\bWaits for:\s*(.+)$/i) {
+        my $target = $1;
+        if ($target =~ /^(?:the\s+)?user\b/i) {
+          $user_items++;
+        } else {
+          $step_items++;
+        }
+      } else {
+        $user_items++;
+      }
+    }
+    END {
+      if (!$grouped && $user_items && $step_items) {
+        print "open-items: progress.md:$sec_line: mixes $user_items user-blocked and $step_items step-blocked items in a flat list; group under \"- Needs the user now:\" and \"- Waits for a planned step:\" (see reference.md)\n";
+      }
+    }
+  ' "$dir/progress.md"
 }
 
 # Reports local commits that are not pushed yet and change docs/task/. The user may stage
@@ -273,6 +317,7 @@ function main() {
     check_labels "$dir"
     check_step_numbers "$dir"
     check_status "$dir"
+    check_open_items_grouping "$dir"
     check_unpushed "$dir"
   )
   warnings=$(check_size "$dir" "$baseline")

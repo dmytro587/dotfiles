@@ -69,37 +69,93 @@ function list_declared_children() {
   done < <(jq -r '.result.worktrees[] | [.path, ((.branch // "") | sub("^refs/heads/"; "")), (.projectId // "")] | @tsv' "$1")
 }
 
-function pr_state() {
-  local project="$1" branch="$2" repo
-  [[ "$project" == github:* && -n "$branch" ]] || { printf 'no GitHub repo'; return; }
-  repo="${project#github:}"
-  gh pr list --repo "$repo" --head "$branch" --state all \
-    --json number,state,isDraft,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup \
-    --jq '
-      def review_tag:
-        if .reviewDecision == "APPROVED" then "approved"
-        elif .reviewDecision == "CHANGES_REQUESTED" then "changes-requested"
-        elif .reviewDecision == "REVIEW_REQUIRED" then "review-required"
-        else empty end;
-      def merge_tag:
-        if .mergeable == "CONFLICTING" or .mergeStateStatus == "DIRTY" then "conflict"
-        else empty end;
-      def checks_tag:
-        (.statusCheckRollup // []) as $r |
-        if ($r | length) == 0 then empty
-        elif any($r[]; (.conclusion // "" | IN("FAILURE","TIMED_OUT","CANCELLED","ACTION_REQUIRED")) or (.state // "" | IN("FAILURE","ERROR"))) then "checks:fail"
-        elif any($r[]; ((.status // "") != "" and (.status // "") != "COMPLETED") or (.state // "") == "PENDING") then "checks:pending"
-        else "checks:pass" end;
-      if length == 0 then "no PR"
-      else map(
+# Fetches PR metadata once per unique GitHub repo (open PRs with full status fields,
+# plus recent closed/merged PRs with lightweight fields) to avoid N sequential gh calls.
+# Stores one JSON array per repo under "$1/prs_<idx>.json" and maps "<repo>\t<file>" in "$1/repo_map.tsv".
+function prefetch_repo_prs() {
+  local tmp="$1" repo idx=0 out open_f closed_f
+  : > "$tmp/repo_map.tsv"
+  while IFS= read -r repo; do
+    [[ -n "$repo" ]] || continue
+    idx=$((idx + 1))
+    out="$tmp/prs_${idx}.json"
+    open_f="$tmp/prs_${idx}_open.json"
+    closed_f="$tmp/prs_${idx}_closed.json"
+    if gh pr list --repo "$repo" --state open --limit 100 \
+      --json number,title,state,isDraft,headRefName,baseRefName,reviewDecision,reviewRequests,mergeable,mergeStateStatus,statusCheckRollup \
+      > "$open_f" 2>/dev/null \
+      && gh pr list --repo "$repo" --state closed --limit 100 \
+      --json number,title,state,isDraft,headRefName,baseRefName \
+      > "$closed_f" 2>/dev/null; then
+      jq -s 'add' "$open_f" "$closed_f" > "$out"
+      printf '%s\t%s\n' "$repo" "$out" >> "$tmp/repo_map.tsv"
+    else
+      rm -f "$open_f" "$closed_f" "$out"
+    fi
+  done < <(sort -u "$tmp/repos.txt")
+}
+
+# Formats a JSON array of PRs (for one branch) into "<pr_summary>\t<short_title>".
+function format_pr_json() {
+  jq -r '
+    def short_title:
+      (. // "") | gsub("[\r\n|]+"; " ") | if length > 48 then .[0:45] + "..." else . end;
+    def review_tag:
+      if .reviewDecision == "APPROVED" then "approved"
+      elif .reviewDecision == "CHANGES_REQUESTED" then "changes-requested"
+      elif (.isDraft | not) and ((.reviewRequests // []) | length) == 0 then "no-reviewer"
+      elif .reviewDecision == "REVIEW_REQUIRED" then "review-required"
+      else empty end;
+    def base_tag:
+      if .state == "OPEN" and ((.baseRefName // "") | IN("main","master","develop","dev","") | not)
+      then " -> " + .baseRefName
+      else "" end;
+    def merge_tag:
+      if .mergeable == "CONFLICTING" or .mergeStateStatus == "DIRTY" then "conflict"
+      else empty end;
+    def checks_tag:
+      (.statusCheckRollup // []) as $r |
+      if ($r | length) == 0 then empty
+      elif any($r[]; (.conclusion // "" | IN("FAILURE","TIMED_OUT","CANCELLED","ACTION_REQUIRED")) or (.state // "" | IN("FAILURE","ERROR"))) then "checks:fail"
+      elif any($r[]; ((.status // "") != "" and (.status // "") != "COMPLETED") or (.state // "") == "PENDING") then "checks:pending"
+      else "checks:pass" end;
+    if length == 0 then "no PR\t-"
+    else
+      (map(
         "#\(.number) \(.state)" +
         (if .isDraft then " (draft)" else "" end) +
+        base_tag +
         (if .state == "OPEN" then
           ([review_tag, merge_tag, checks_tag] | if length > 0 then " [" + join(", ") + "]" else "" end)
         else "" end)
-      ) | join(", ") end
-    ' 2>/dev/null \
-    || printf 'gh failed'
+      ) | join(", ")) + "\t" + (.[0].title | short_title)
+    end
+  '
+}
+
+# Looks up "<pr_summary>\t<short_title>" for ($project, $branch) using prefetched repo
+# JSON when available, falling back to a targeted --head query only when the branch has
+# an upstream remote (so local-only branches with no PR do not trigger extra gh calls).
+function pr_state() {
+  local tmp="$1" project="$2" branch="$3" has_upstream="$4" repo cache_file matched
+  [[ "$project" == github:* && -n "$branch" ]] || { printf 'no GitHub repo\t-'; return; }
+  repo="${project#github:}"
+  cache_file="$(awk -F'\t' -v r="$repo" '$1 == r { print $2; exit }' "$tmp/repo_map.tsv" 2>/dev/null || true)"
+  if [[ -n "$cache_file" && -f "$cache_file" ]]; then
+    matched="$(jq --arg b "$branch" '[.[] | select(.headRefName == $b)]' "$cache_file" 2>/dev/null || printf '[]')"
+    if [[ "$matched" != "[]" ]]; then
+      printf '%s' "$matched" | format_pr_json
+      return
+    fi
+    if [[ "$has_upstream" != "1" ]]; then
+      printf 'no PR\t-'
+      return
+    fi
+  fi
+  gh pr list --repo "$repo" --head "$branch" --state all \
+    --json number,title,state,isDraft,headRefName,baseRefName,reviewDecision,reviewRequests,mergeable,mergeStateStatus,statusCheckRollup \
+    2>/dev/null | format_pr_json \
+    || printf 'gh failed\t-'
 }
 
 # Extracts the Lane value from the Parent: line of spec.md, or "-".
@@ -192,11 +248,21 @@ function main() {
   } > "$tmp/children.tsv"
 
   local -a differences=() summary_rows=()
-  local path branch project link middle progress row pr gstate lane updated updated_short name
+  local path branch live_branch pr_branch upstream project link middle progress row pr pr_raw pr_title gstate lane updated updated_short name
   local skipped_done=0 skipped_outside=0 child_diff_start
+  : > "$tmp/active_children.tsv"
+  : > "$tmp/repos.txt"
   while IFS=$'\t' read -r path branch project link middle; do
+    live_branch="$(git -C "$path" branch --show-current 2>/dev/null || true)"
+    [[ -n "$live_branch" ]] && branch="$live_branch"
+    pr_branch="$branch"
+    upstream="$(git -C "$path" rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || true)"
+    has_upstream=0
+    if [[ "$upstream" == */* ]]; then
+      pr_branch="${upstream#*/}"
+      has_upstream=1
+    fi
     progress="$path/docs/task/progress.md"
-    name="${path##*/}"
     lane="$(lane_of_child "$path")"
     child_diff_start="${#differences[@]}"
     if [[ ! -f "$progress" ]]; then
@@ -206,7 +272,8 @@ function main() {
     if [[ -z "$row" ]]; then
       differences+=("not in the Worktrees table: $path")
     else
-      [[ -z "$branch" || "$row" == *"\`$branch\`"* ]] || differences+=("branch $branch is not the one in its Worktrees row: $path")
+      [[ -z "$branch" || "$row" == *"\`$branch\`"* || "$row" == *"\`$pr_branch\`"* ]] \
+        || differences+=("branch $branch is not the one in its Worktrees row: $path")
       [[ -z "$middle" || "$row" == *"Orca child of \`$middle\`"* || "$row" == *"Orca child of $middle"* ]] \
         || differences+=("Orca parent $middle is not in its Worktrees row: $path")
     fi
@@ -222,11 +289,28 @@ function main() {
       continue
     fi
 
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$path" "$branch" "$pr_branch" "$project" "$link" "$lane" "$has_upstream" >> "$tmp/active_children.tsv"
+    if (( github )) && [[ "$project" == github:* && -n "$pr_branch" ]]; then
+      printf '%s\n' "${project#github:}" >> "$tmp/repos.txt"
+    fi
+  done < "$tmp/children.tsv"
+
+  if (( github )) && [[ -s "$tmp/repos.txt" ]]; then
+    prefetch_repo_prs "$tmp"
+  fi
+
+  while IFS=$'\t' read -r path branch pr_branch project link lane has_upstream; do
+    progress="$path/docs/task/progress.md"
+    name="${path##*/}"
     gstate="$(git_state "$path")"
     if (( github )); then
-      pr="$(pr_state "$project" "$branch")"
+      pr_raw="$(pr_state "$tmp" "$project" "$pr_branch" "$has_upstream")"
+      pr="${pr_raw%%$'\t'*}"
+      pr_title="${pr_raw#*$'\t'}"
+      [[ "$pr_raw" == *$'\t'* ]] || pr_title="-"
     else
       pr="skipped"
+      pr_title="-"
     fi
     if [[ -f "$progress" ]]; then
       updated="$(banner_line "$progress" Updated)"
@@ -236,17 +320,21 @@ function main() {
       updated=""
       updated_short="-"
     fi
-    summary_rows+=("$(printf '| %s | %s | %s | %s | %s |' "$name" "$lane" "$gstate" "$pr" "$updated_short")")
+    summary_rows+=("$(printf '| %s | %s | %s | %s | %s | %s |' "$name" "$lane" "$gstate" "$pr" "$pr_title" "$updated_short")")
     if (( ! summary_only )); then
       printf '%s\n' "$path"
       printf '  branch: %s; %s; git: %s\n' "$branch" "$link" "$gstate"
-      if (( github )); then printf '  PR: %s\n' "$pr"; fi
+      if (( github )); then
+        printf '  PR: %s' "$pr"
+        [[ "$pr_title" == "-" ]] || printf ' — %s' "$pr_title"
+        printf '\n'
+      fi
       if [[ -f "$progress" ]]; then
         printf '  Updated: %s\n' "$updated"
         printf '  Next: %s\n' "$(banner_line "$progress" Next)"
       fi
     fi
-  done < "$tmp/children.tsv"
+  done < "$tmp/active_children.tsv"
 
   # Rows of the Worktrees table that are not children.
   while IFS= read -r row; do
@@ -260,8 +348,8 @@ function main() {
   done < <(grep -oE '^\| `/[^`]+`' "$spec" | sed -E 's/^\| `//; s/`$//')
 
   printf '\nSummary:\n'
-  printf '| Worktree | Lane | Git | PR | Updated |\n'
-  printf '| --- | --- | --- | --- | --- |\n'
+  printf '| Worktree | Lane | Git | PR | Title | Updated |\n'
+  printf '| --- | --- | --- | --- | --- | --- |\n'
   if (( ${#summary_rows[@]} > 0 )); then
     printf '%s\n' "${summary_rows[@]}"
   fi

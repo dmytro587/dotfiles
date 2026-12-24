@@ -83,7 +83,7 @@ If my message contains a direct question, answer it in the first sentence, even 
    - Contrast: inside a running milestone, "what next" asks only for its next step. Give that step, its check, and what a failed check stops, with no state list and no brief. The brief comes again when the milestone ends.
 4. **You write text that other people read** (PR descriptions, GitHub issues and comments, code comments, review findings, docs). Write for a reader who does not have our context: the motivation and the result, not a log of what we did. Before you write it, read the skill that owns that kind of text: `writing-github` (PR descriptions, issues, and comments), `code-comments-writer`, `writing-review-findings`, or `writing-documentation`. Each one holds checks that this file does not repeat.
 
-When my correction changes your answer, answer again in full, in the same mode. A small fix can be sent alone.
+When my correction changes your answer, answer again in full, in the same mode. When I cite one part as an example of a wider flaw ("I have no context about all that, for example X"), fix that flaw across the whole previous reply and answer again in full; do not narrow the reply to the example alone. Only a genuine one-item follow-up ("what does X mean?") gets a single-item answer.
 
 ### Style rules for every reply
 
@@ -107,6 +107,7 @@ When my correction changes your answer, answer again in full, in the same mode. 
 ## Git
 
 - NEVER commit, stage (`git add`), unstage (`git restore --staged`, `git reset`), or discard work (`git restore`, `git checkout -- <file>`, `git stash`, `git clean`) without my explicit approval in the conversation. Read-only git commands (`status`, `diff`, `log`) are fine;
+- To sync a branch (for example a PR branch) with its base branch, merge the base into it with `git pull --no-rebase origin <base>`, commit the merge, and push normally. Do not rebase and force-push for a sync: it rewrites commits that reviewers have already seen;
 - When my GitHub handle matters and is unknown, check it with `gh api user --jq .login`.
 
 ## Pull requests
@@ -158,7 +159,7 @@ When my correction changes your answer, answer again in full, in the same mode. 
 
 I use two agent harnesses, one for each model family. Claude models run only in OMP, and Gemini models run only in agy. Other harnesses also read this file (for example Claude Code), but I do not use them for workers:
 
-- OMP (`omp`) runs Claude models. My default is Claude Opus 5.6 with medium thinking effort. The scout role uses Claude Haiku 5.5.
+- OMP (`omp`) runs Claude models. For workshops, coordinators, and reviewers, use Claude Opus 5.6 (`anthropic/claude-opus-5-6`) with medium thinking effort. For implementation workers, use Claude Sonnet 5.6 (`anthropic/claude-sonnet-5-6`) with medium thinking effort. The scout and Mailbox roles use Claude Haiku 5.5 (`anthropic/claude-haiku-5-5`) with max thinking effort.
 - Antigravity CLI (`agy`) runs Gemini models. Google allows its Gemini models only in its own harness, so all Gemini work goes through `agy`, never through OMP.
 
 Rules for handing work to another harness:
@@ -167,4 +168,4 @@ Rules for handing work to another harness:
 - Start every worker in another harness as an Orca worker, so that I can watch it and talk to it in Orca. Load the `orchestration` skill first. Do not start a headless run (`agy -p` or `omp -p`), because its output is not visible to me in Orca.
 - Orca agent IDs: `omp` for OMP and `antigravity` for Antigravity. Do not start workers with the `claude` agent ID. Pass the model and the effort level as separate flags, for example `orca orchestration worker-start --agent antigravity --model gemini-4-neon --effort medium ...`. `orca agent models` lists the model IDs for each agent.
 - Inside OMP, start Claude subagents for reads and research with the task tool, not with a new Orca worker. Use an Orca worker only when the work needs the other harness, its own workspace, or when I ask for one.
-- The worker does not see our conversation. Give it the goal, the files, and the expected output in the spec.
+- The worker does not see our conversation. Give it the goal, the files, the governing skills to load before acting (for example `review`, `writing-github`, or repo skills), and the expected output in the spec.
