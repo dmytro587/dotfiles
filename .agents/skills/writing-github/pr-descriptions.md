@@ -102,6 +102,14 @@ sequenceDiagram
   Source->>System: Accurate interaction label
 ```
 
+## Visual proof
+
+Include screenshots when visual output is needed to judge a changed screen, layout, or user-visible message. A typo fix or internal refactor needs none.
+
+- Mark each changed part on a copy so a reviewer sees what changed without reading the diff (for example a red frame and short label, cropped to the changed area). Never change the app to produce marks.
+- When the screen existed before, show before and after with the same data.
+- In a local draft, name the image paths without committing image files. Attach them with `gh pr create --attach` or `gh pr edit --attach` only when creating or editing the live PR with approval.
+
 ## Changes section
 
 Make `## Changes` a compact structural sketch, not prose paragraphs or a file-by-file changelog. The reader must see the changed shape of the system in seconds without reading the diff.

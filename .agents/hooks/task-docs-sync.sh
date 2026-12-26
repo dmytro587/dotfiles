@@ -46,7 +46,7 @@ readonly MARKER_DIR="${TMPDIR:-/tmp}/task-docs-sync"
 # rules that agents break most: what to update, and what must stay.
 read -r -d '' REQUEST <<'EOF'
 Files in docs/task/ changed in this turn. Before you end the turn, follow the `tracking-task-progress` skill (load it if it is not loaded): read all of progress.md and each other file in docs/task/ that tracks the same work (for example a checklist in PR_DESCRIPTION.md), and make them match the current state.
-- Update: the status banner, Next action, a status that is no longer true, and the checklist box of finished work (tick it). Status lives only in the State section of progress.md. If a file moved, update the links to it.
+- Update: the status banner, Next action, and any status in progress.md that is no longer true. Tick a checklist box only in a file you own (such as your plan or PR_DESCRIPTION.md); never tick a verification box you did not verify yourself (for example in code-review/, spec-review/, or review/), because only the verifier confirms a finding is fixed. Status lives only in the State section of progress.md. If a file moved, update the links to it.
 - Replace a record that changed. Do not add a second record next to it.
 - Parts that show the current state (for example Next action, open questions and risks, Dependencies, blocker lists, dependency diagrams) hold only what is still true. Remove an item that is no longer true, after its outcome is in its home (a State line, a decision, the backlog, or a context file). A risk that still applies stays.
 - Records stay: State lines of finished steps and their results, checklist items, decisions that still hold, and context file content. Change their status; do not delete them.

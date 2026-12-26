@@ -268,6 +268,15 @@ Use skill name only, with explicit requirement markers:
 
 **Why no @ links:** `@` syntax force-loads files immediately, consuming 200k+ context before you need them.
 
+## Prefer a Visual Form When It Is Shorter
+
+A skill costs tokens each time an agent loads it. When content has a structure that can be shown (a comparison, a hierarchy, a mapping, a flow), compare the visual form with the text version. Use the visual form when it takes fewer tokens and keeps every condition and exception. Otherwise keep the text. Do not include both.
+
+- **Visual is shorter:** a directory layout as a tree, because the indentation replaces "contains" and "inside".
+- **Text is shorter:** a single yes/no decision, because a flowchart repeats each node name in its definitions and edges.
+
+For flowcharts, the limits in the next section also apply.
+
 ## Flowchart Usage
 
 ```dot
